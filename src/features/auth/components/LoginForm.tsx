@@ -1,16 +1,18 @@
-// features/auth/components/LoginForm.tsx - VERSÃO MODERNA
 import * as React from 'react';
 import { useState } from 'react';
-import { Eye, EyeOff, Lock, Mail, Building2, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '../stores/auth.store';
-import { login } from '../api/auth.api';
+import { login, resendVerificationEmail } from '../api/auth.api';
 import { useTranslation } from '@/hooks/useTranslation';
+import { extractApiErrorMessage } from '@/lib/api/error-utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Separator } from '@/components/ui/separator';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { toast } from '@/hooks/use-toast';
+import { AuthBranding } from './AuthBranding';
 
 export function LoginForm() {
   const [email, setEmail] = useState('');
@@ -18,10 +20,11 @@ export function LoginForm() {
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isResendingVerification, setIsResendingVerification] = useState(false);
   const [error, setError] = useState('');
 
   const { login: storeLogin } = useAuthStore();
-  const { t } = useTranslation();
+  const { t, currentLanguage } = useTranslation();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,35 +33,59 @@ export function LoginForm() {
 
     try {
       const result = await login({ email, password });
-      console.log('Login successful:', result);
 
       await storeLogin({
         token: result.token,
-        userId: result.userId,
         name: result.name,
       });
 
-      // Redirect to dashboard
       window.location.href = '/';
-    } catch (err: any) {
-      setError(err.response?.data?.message || t('auth.invalidCredentials'));
+    } catch (err) {
+      setError(extractApiErrorMessage(err, { fallbackMessage: t('auth.invalidCredentials') }));
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleForgotPassword = () => {
-    console.log('Forgot password clicked');
-    // Implementar navegação para recuperação de senha
     window.location.href = '/forgot-password';
   };
 
   const handleRegister = () => {
-    window.location.href = '/register';
+    window.location.href = '/subscription';
   };
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
+  };
+
+  const handleResendVerification = async () => {
+    if (!email.trim()) {
+      setError(t('auth.pleaseEnterEmail'));
+      return;
+    }
+
+    try {
+      setIsResendingVerification(true);
+      setError('');
+
+      const response = await resendVerificationEmail(email.trim(), currentLanguage);
+
+      toast({
+        title: t('auth.resendSuccess'),
+        description: response.message || t('auth.checkYourEmail'),
+      });
+    } catch (err) {
+      const message = extractApiErrorMessage(err, { fallbackMessage: t('auth.resendError') });
+      setError(message);
+      toast({
+        title: t('common.error'),
+        description: message,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsResendingVerification(false);
+    }
   };
 
   return (
@@ -73,7 +100,6 @@ export function LoginForm() {
         {/* Language & Theme Toggle */}
         <div className="absolute top-0 right-0 flex items-center gap-2 z-10">
           <LanguageSwitcher />
-          {useTranslation().currentLanguage}
           <ThemeToggle />
         </div>
 
@@ -81,15 +107,7 @@ export function LoginForm() {
         <div className="bg-card/80 backdrop-blur-sm border border-border rounded-2xl shadow-2xl p-8 space-y-6">
           {/* Branding */}
           <div className="text-center space-y-4">
-            <div className="flex justify-center items-center gap-3">
-              <div className="h-12 w-12 bg-primary rounded-xl flex items-center justify-center">
-                <Building2 className="h-6 w-6 text-white" />
-              </div>
-              <div className="text-left">
-                <h1 className="text-2xl font-bold tracking-tight">ELYON</h1>
-                <p className="text-sm text-muted-foreground">AI Hotel Operation</p>
-              </div>
-            </div>
+            <AuthBranding />
 
             <div>
               <h2 className="text-2xl font-semibold tracking-tight">
@@ -218,8 +236,8 @@ export function LoginForm() {
             <Button
               variant="outline"
               className="w-full"
-              onClick={() => console.log('Google login')}
-              disabled={isLoading}
+              disabled
+              title={t('common.comingSoon', { defaultValue: 'Coming soon' })}
             >
               <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
                 <path
@@ -244,8 +262,8 @@ export function LoginForm() {
             <Button
               variant="outline"
               className="w-full"
-              onClick={() => console.log('Microsoft login')}
-              disabled={isLoading}
+              disabled
+              title={t('common.comingSoon', { defaultValue: 'Coming soon' })}
             >
               <svg className="mr-2 h-4 w-4" viewBox="0 0 23 23">
                 <path fill="#f3f3f3" d="M0 0h23v23H0z" />
@@ -273,10 +291,22 @@ export function LoginForm() {
             </p>
           </div>
 
+          <div className="text-center">
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full"
+              disabled={isLoading || isResendingVerification}
+              onClick={handleResendVerification}
+            >
+              {isResendingVerification ? t('auth.sending') : t('auth.resendVerification')}
+            </Button>
+          </div>
+
           {/* Footer */}
           <div className="pt-4 border-t border-border">
             <div className="text-xs text-muted-foreground text-center space-y-1">
-              <p>© {new Date().getFullYear()} BIS Corporation. All rights reserved.</p>
+              <p>&copy; {new Date().getFullYear()} BIS Corporation. All rights reserved.</p>
               <div className="flex justify-center gap-4">
                 <button className="hover:text-foreground transition-colors">
                   Privacy Policy
@@ -306,7 +336,7 @@ export function LoginForm() {
                 }}
                 className="text-primary hover:text-primary/80 mt-2"
               >
-                Preencher credenciais
+                Fill in credentials
               </button>
             </div>
           </div>

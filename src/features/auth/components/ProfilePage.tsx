@@ -1,13 +1,13 @@
-// features/auth/components/ProfilePage.tsx - VERSÃO CORRIGIDA
 import * as React from 'react';
 import { useState, useEffect } from 'react';
-import { 
+import {
   User, Mail, Phone, Shield, Settings, Calendar, Globe,
   Lock, Eye, EyeOff, Camera, LogOut, Save, X, AlertCircle,
   CheckCircle, Clock, MapPin, Monitor, Smartphone, Tablet,
   Trash2, Key, Upload
 } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
+import { extractApiErrorMessage } from '@/lib/api/error-utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -17,10 +17,11 @@ import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuthStore } from '../stores/auth.store';
-import { 
-  getUserProfile, 
-  updateProfile, 
-  changePassword, 
+import { resendVerificationEmail } from '../api/auth.api';
+import {
+  getUserProfile,
+  updateProfile,
+  changePassword,
   uploadProfilePhoto,
   getUserSessions,
   revokeSession,
@@ -62,8 +63,8 @@ const validatePassword = (password: string) => {
 };
 
 export function ProfilePage() {
-  const { t } = useTranslation();
-  const { user, logout } = useAuthStore();
+  const { t, currentLanguage } = useTranslation();
+  const { logout } = useAuthStore();
   
   const [activeTab, setActiveTab] = useState('personal');
   const [isLoading, setIsLoading] = useState(true);
@@ -71,6 +72,7 @@ export function ProfilePage() {
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [isSavingTimezone, setIsSavingTimezone] = useState(false);
+  const [isResendingVerification, setIsResendingVerification] = useState(false);
   
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [sessions, setSessions] = useState<UserSession[]>([]);
@@ -100,42 +102,38 @@ export function ProfilePage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   
-  // Carregar dados do perfil
   useEffect(() => {
     const loadData = async () => {
       try {
         setIsLoading(true);
-        
-        // Carrega perfil
-        const profileData = await getUserProfile();
-        setProfile(profileData);
+
+        const fetchedProfile = await getUserProfile();
+        setProfile(fetchedProfile);
         setProfileData({
-          firstName: profileData.firstName,
-          lastName: profileData.lastName,
-          phone: profileData.phone || '',
-          photoPath: profileData.photoPath || '',
+          firstName: fetchedProfile.firstName,
+          lastName: fetchedProfile.lastName,
+          phone: fetchedProfile.phone || '',
+          photoPath: fetchedProfile.photoPath || '',
         });
-        
-        // Carrega sessões (pode retornar array vazio)
-        // const sessionsData = await getUserSessions();
-        // setSessions(sessionsData);
-        
-        // Carrega preferências
+
+        const sessionsData = await getUserSessions();
+        setSessions(sessionsData);
+
         const preferences = await getUserPreferences();
         if (preferences.timezone) {
           setTimezone(preferences.timezone);
         }
-        
-      } catch (err: any) {
+
+      } catch (err) {
         console.error('Error loading profile data:', err);
         setError(t('profile.updateError'));
       } finally {
         setIsLoading(false);
       }
     };
-    
+
     loadData();
-  }, []);
+  }, [t]);
   
   const handleProfileUpdate = async () => {
     if (!profile) return;
@@ -160,18 +158,19 @@ export function ProfilePage() {
       });
       
       setTimeout(() => setSuccess(''), 3000);
-    } catch (err: any) {
-      setError(err.response?.data?.message || t('profile.updateError'));
+    } catch (err) {
+      const message = extractApiErrorMessage(err, { fallbackMessage: t('profile.updateError') });
+      setError(message);
       toast({
         title: t('common.error'),
-        description: err.response?.data?.message || t('profile.updateError'),
+        description: message,
         variant: 'destructive',
       });
     } finally {
       setIsUpdating(false);
     }
   };
-  
+
   const handlePasswordChange = async () => {
     try {
       setIsChangingPassword(true);
@@ -207,37 +206,61 @@ export function ProfilePage() {
         
         setTimeout(() => setSuccess(''), 3000);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || t('profile.updateError'));
+    } catch (err) {
+      const message = extractApiErrorMessage(err, { fallbackMessage: t('profile.updateError') });
+      setError(message);
       toast({
         title: t('common.error'),
-        description: err.response?.data?.message || t('profile.updateError'),
+        description: message,
         variant: 'destructive',
       });
     } finally {
       setIsChangingPassword(false);
     }
   };
-  
+
   const handleTimezoneSave = async () => {
     try {
       setIsSavingTimezone(true);
-      
+
       await updatePreferences({ timezone });
-      
+
       toast({
         title: t('common.success'),
         description: t('profile.timezoneUpdated'),
       });
-      
-    } catch (err: any) {
+
+    } catch (err) {
       toast({
         title: t('common.error'),
-        description: err.response?.data?.message || t('profile.timezoneError'),
+        description: extractApiErrorMessage(err, { fallbackMessage: t('profile.timezoneError') }),
         variant: 'destructive',
       });
     } finally {
       setIsSavingTimezone(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!profile?.email || profile.emailConfirmed) return;
+
+    try {
+      setIsResendingVerification(true);
+
+      const response = await resendVerificationEmail(profile.email, currentLanguage);
+
+      toast({
+        title: t('auth.resendSuccess'),
+        description: response.message || t('auth.checkYourEmail'),
+      });
+    } catch (err) {
+      toast({
+        title: t('common.error'),
+        description: extractApiErrorMessage(err, { fallbackMessage: t('auth.resendError') }),
+        variant: 'destructive',
+      });
+    } finally {
+      setIsResendingVerification(false);
     }
   };
   
@@ -277,10 +300,10 @@ export function ProfilePage() {
       });
       
       setTimeout(() => setSuccess(''), 3000);
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: t('common.error'),
-        description: err.response?.data?.message || t('profile.photoUploadError'),
+        description: extractApiErrorMessage(err, { fallbackMessage: t('profile.photoUploadError') }),
         variant: 'destructive',
       });
     } finally {
@@ -288,7 +311,7 @@ export function ProfilePage() {
       event.target.value = '';
     }
   };
-  
+
   const handleRemovePhoto = async () => {
     try {
       setIsUploadingPhoto(true);
@@ -297,7 +320,7 @@ export function ProfilePage() {
         title: t('common.success'),
         description: t('profile.photoRemoved'),
       });
-    } catch (err: any) {
+    } catch {
       toast({
         title: t('common.error'),
         description: t('profile.removePhotoError'),
@@ -307,7 +330,7 @@ export function ProfilePage() {
       setIsUploadingPhoto(false);
     }
   };
-  
+
   const handleRevokeSession = async (sessionId: string) => {
     try {
       await revokeSession(sessionId);
@@ -316,7 +339,7 @@ export function ProfilePage() {
         title: t('common.success'),
         description: t('profile.sessionRevoked'),
       });
-    } catch (err) {
+    } catch {
       toast({
         title: t('common.error'),
         description: t('profile.revokeSessionError'),
@@ -324,7 +347,7 @@ export function ProfilePage() {
       });
     }
   };
-  
+
   const handleRevokeAllSessions = async () => {
     try {
       await revokeAllSessions();
@@ -333,7 +356,7 @@ export function ProfilePage() {
         title: t('common.success'),
         description: t('profile.allSessionsRevoked'),
       });
-    } catch (err) {
+    } catch {
       toast({
         title: t('common.error'),
         description: t('profile.revokeAllError'),
@@ -645,9 +668,15 @@ export function ProfilePage() {
                               {t('profile.verified')}
                             </Badge>
                           ) : (
-                            <Button variant="ghost" size="sm" className="h-6 md:h-7 px-1 md:px-2 gap-1 text-xs">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-6 md:h-7 px-1 md:px-2 gap-1 text-xs"
+                              onClick={handleResendVerification}
+                              disabled={isResendingVerification}
+                            >
                               <Mail className="h-2 w-2 md:h-3 md:w-3" />
-                              {t('profile.resendVerification')}
+                              {isResendingVerification ? t('auth.sending') : t('profile.resendVerification')}
                             </Button>
                           )}
                         </div>

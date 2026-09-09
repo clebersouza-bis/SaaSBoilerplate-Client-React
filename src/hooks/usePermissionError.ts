@@ -1,5 +1,6 @@
 // hooks/usePermissionError.ts
 import { useState, useEffect, useCallback } from 'react';
+import type { AxiosError } from 'axios';
 import { useTranslation } from './useTranslation';
 import { PermissionErrorEvent } from '@/types/errors';
 import { inferActionFromMethod, inferResourceFromUrl } from '@/lib/api/permission-utils';
@@ -40,7 +41,7 @@ export function usePermissionError() {
     };
   }, [t]);
 
-  const handlePermissionError = useCallback((axiosError: any) => {
+  const handlePermissionError = useCallback((axiosError: AxiosError) => {
     const status = axiosError.response?.status;
     
     if (status === 403) {

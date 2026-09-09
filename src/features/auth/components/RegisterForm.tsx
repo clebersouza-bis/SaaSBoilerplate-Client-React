@@ -1,4 +1,3 @@
-// features/auth/components/RegisterForm.tsx - VERSÃO PROFISSIONAL
 import * as React from 'react';
 import { useState } from 'react';
 import {
@@ -7,7 +6,6 @@ import {
   Lock,
   Mail,
   User,
-  Building2,
   AlertCircle,
   CheckCircle,
   Key,
@@ -24,6 +22,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { toast } from 'sonner';
 import { extractApiErrorMessage } from '@/lib/api/error-utils';
+import { AuthBranding } from './AuthBranding';
 
 // Validação de senha
 const validatePassword = (password: string) => {
@@ -109,12 +108,13 @@ export function RegisterForm() {
 
     try {
       const language = localStorage.getItem('i18nextLng') || 'en';
-      const result = await register({
+      await register({
         email: formData.email,
         password: formData.password,
         name: formData.name || undefined,
         company: formData.company,
         language: language,
+        quantity: 1, 
       });
 
       setSuccess(true);
@@ -231,15 +231,7 @@ export function RegisterForm() {
         <div className="bg-card/80 backdrop-blur-sm border border-border rounded-2xl shadow-2xl p-8 space-y-6">
           {/* Branding */}
           <div className="text-center space-y-4">
-            <div className="flex justify-center items-center gap-3">
-              <div className="h-12 w-12 bg-primary rounded-xl flex items-center justify-center">
-                <Building2 className="h-6 w-6 text-white" />
-              </div>
-              <div className="text-left">
-                <h1 className="text-2xl font-bold tracking-tight">ELYON</h1>
-                <p className="text-sm text-muted-foreground">AI Hotel Operation</p>
-              </div>
-            </div>
+            <AuthBranding />
 
             <div>
               <h2 className="text-2xl font-semibold tracking-tight">

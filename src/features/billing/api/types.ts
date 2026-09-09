@@ -21,6 +21,25 @@ export interface CheckoutSessionResponse {
   sessionId: string;
 }
 
+export interface StartOnboardingCheckoutRequest {
+  planCode?: string | null;
+  billingCycle?: string | null;
+  successUrl: string;
+  cancelUrl: string;
+  quantity?: number;
+}
+
+export interface BillingOnboardingStatus {
+  requiresCheckout: boolean;
+  selectedPlanCode: string | null;
+  selectedBillingCycle: string | null;
+  recommendedPriceId: string | null;
+  quantity: number;
+  subscriptionOwnerEmail: string | null;
+  requiresSubscriptionOwnerEmailConfirmation: boolean;
+  allowedActions: string[];
+}
+
 export interface CreatePortalSessionRequest {
   returnUrl: string;
 }
@@ -29,11 +48,23 @@ export interface PortalSessionResponse {
   url: string;
 }
 
+export interface BillingHistoryItem {
+  source: string;
+  occurredAtUtc: string;
+  title: string;
+  description: string | null;
+  amountCents: number | null;
+  currency: string | null;
+  status: string;
+  referenceId: string;
+}
+
 export interface SubscriptionSnapshot {
   tenantId: string;
   status: BillingSubscriptionStatus;
   priceId: string;
   productId: string;
+  quantity: number;
   currentPeriodEndUtc: string;
   gracePeriodEndsUtc: string | null;
   isBlocked: boolean;

@@ -1,14 +1,17 @@
 import * as React from 'react';
 import { useEffect, useState, useRef } from 'react';
+import axios from 'axios';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { CheckCircle, XCircle, Mail, AlertTriangle, ArrowRight, RefreshCw, Building2 } from 'lucide-react';
+import { CheckCircle, XCircle, Mail, AlertTriangle, ArrowRight, RefreshCw } from 'lucide-react';
 import { verifyEmail, resendVerificationEmail } from '../api/auth.api';
 import { useTranslation } from '@/hooks/useTranslation';
+import { extractApiErrorMessage } from '@/lib/api/error-utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { Input } from '@/components/ui/input';
+import { AuthBranding } from './AuthBranding';
 
 type VerificationStatus = 'loading' | 'success' | 'invalid' | 'expired' | 'error';
 
@@ -30,9 +33,8 @@ export function VerifyEmailPage() {
   const hasVerified = useRef(false);
 
   useEffect(() => {
-    // Se já verificamos ou não temos token, não faz nada
+    // Guards against React StrictMode's double-invoke and re-renders re-triggering verification.
     if (hasVerified.current) {
-      console.log('Já verificou, ignorando...');
       return;
     }
 
@@ -45,12 +47,11 @@ export function VerifyEmailPage() {
       }
 
       try {
-        console.log('Verifying token:', token);
         const pendingRequest = verifyTokenInFlight.get(token) || verifyEmail(token);
         verifyTokenInFlight.set(token, pendingRequest);
 
         const result = await pendingRequest;
-        
+
         if (result.success) {
           setStatus('success');
           setMessage(t('auth.emailVerified'));
@@ -59,21 +60,20 @@ export function VerifyEmailPage() {
           setStatus('error');
           setMessage(result.message || t('auth.emailVerificationFailed'));
         }
-      } catch (error: any) {
-        console.error('Verification error:', error);
-        
-        if (error.response?.status === 400) {
+      } catch (error) {
+        const httpStatus = axios.isAxiosError(error) ? error.response?.status : undefined;
+
+        if (httpStatus === 400) {
           setStatus('invalid');
           setMessage(t('auth.invalidToken'));
-        } else if (error.response?.status === 410) {
+        } else if (httpStatus === 410) {
           setStatus('expired');
           setMessage(t('auth.tokenExpired'));
         } else {
           setStatus('error');
-          setMessage(error.response?.data?.message || t('auth.emailVerificationFailed'));
+          setMessage(extractApiErrorMessage(error, { fallbackMessage: t('auth.emailVerificationFailed') }));
         }
       } finally {
-        // Marca como verificado independente do resultado
         hasVerified.current = true;
         if (token) {
           verifyTokenInFlight.delete(token);
@@ -82,7 +82,7 @@ export function VerifyEmailPage() {
     };
 
     verifyToken();
-  }, [token]);
+  }, [token, t]);
 
   const handleResendVerification = async () => {
     if (!resendEmail) {
@@ -94,11 +94,11 @@ export function VerifyEmailPage() {
     setResendSuccess(false);
     
     try {
-      await resendVerificationEmail(resendEmail);
+      await resendVerificationEmail(resendEmail, currentLanguage);
       setResendSuccess(true);
       setMessage(t('auth.resendSuccess'));
-    } catch (error: any) {
-      setMessage(error.response?.data?.message || t('auth.resendError'));
+    } catch (error) {
+      setMessage(extractApiErrorMessage(error, { fallbackMessage: t('auth.resendError') }));
     } finally {
       setIsResending(false);
     }
@@ -259,15 +259,7 @@ export function VerifyEmailPage() {
 
         {/* Logo/Branding */}
         <div className="flex justify-center mb-8">
-          <div className="flex items-center gap-3">
-            <div className="h-12 w-12 bg-primary rounded-xl flex items-center justify-center">
-              <Building2 className="h-6 w-6 text-white" />
-            </div>
-            <div className="text-left">
-              <h1 className="text-2xl font-bold tracking-tight">ELYON</h1>
-              <p className="text-sm text-muted-foreground">AI Hotel Operation</p>
-            </div>
-          </div>
+          <AuthBranding />
         </div>
 
         {/* Main Card */}
@@ -331,7 +323,7 @@ export function VerifyEmailPage() {
         {/* Footer */}
         <div className="mt-6 text-center">
           <div className="text-xs text-muted-foreground space-y-1">
-            <p>© {new Date().getFullYear()} BIS Corporation. {t('common.allRightsReserved')}</p>
+            <p>&copy; {new Date().getFullYear()} BIS Corporation. {t('common.allRightsReserved')}</p>
             <div className="flex justify-center gap-4">
               <button className="hover:text-foreground transition-colors">
                 {t('common.privacyPolicy')}

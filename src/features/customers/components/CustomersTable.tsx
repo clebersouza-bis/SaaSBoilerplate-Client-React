@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
   MoreVertical,
   Edit,
@@ -27,7 +26,6 @@ import {
   Home,
   Search,
   AlertCircle,
-  ArrowUpDown,
   ChevronLeft,
   ChevronRight,
   Smartphone,
@@ -100,7 +98,6 @@ export function CustomersTable({ onEdit, onView, filters }: CustomersTableProps)
     data,
     isLoading,
     isError,
-    error,
     refetch
   } = useCustomers({
     page,

@@ -9,7 +9,6 @@ import {
   Mail,
   Phone,
   MapPin,
-  Home,
   Globe,
   Tag,
   MessageSquare,
@@ -37,13 +36,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import type { CustomerDto, CreateCustomerRequest, UpdateCustomerRequest, CustomerAddressDto } from '@/types/customer';
-import { useTranslation } from '@/hooks/useTranslation';
-import { cn } from '@/lib/utils';
+import { useTranslation, type TranslationVariables } from '@/hooks/useTranslation';
 import { useUpdateCustomer, useCreateCustomer } from '../hooks/useCustomerMutations';
 import { PermissionErrorModal } from '@/components/modals/PermissionErrorModal';
 
 // Schema de validação
-const createCustomerFormSchema = (t: (key: string, params?: Record<string, any>) => string) => {
+const createCustomerFormSchema = (t: (key: string, params?: TranslationVariables) => string) => {
   return z.object({
     name: z.string().min(2, {
       message: t('form.minLength', { count: 2 })
@@ -206,20 +204,6 @@ export function CustomerForm({
   }
 };
 
-  // Países comuns para select
-  const countries = [
-    { value: 'US', label: 'United States' },
-    { value: 'BR', label: 'Brazil' },
-    { value: 'CA', label: 'Canada' },
-    { value: 'GB', label: 'United Kingdom' },
-    { value: 'AU', label: 'Australia' },
-    { value: 'DE', label: 'Germany' },
-    { value: 'FR', label: 'France' },
-    { value: 'ES', label: 'Spain' },
-    { value: 'IT', label: 'Italy' },
-    { value: 'JP', label: 'Japan' },
-  ];
-
   return (
     <>
       <Form {...form}>
@@ -361,7 +345,7 @@ export function CustomerForm({
                     </FormLabel>
                     <FormControl>
                       <Input
-                        placeholder={t('customer.e.g., Home, Office, Warehouse')}
+                        placeholder={t('customer.addressLabelPlaceholder')}
                         className="input-custom"
                         {...field}
                         value={field.value || ''}
@@ -404,7 +388,7 @@ export function CustomerForm({
                       </FormLabel>
                       <FormControl>
                         <Input
-                          placeholder={t('customer.apt, suite, building')}
+                          placeholder={t('customer.addressLine2Placeholder')}
                           className="input-custom"
                           {...field}
                           value={field.value || ''}

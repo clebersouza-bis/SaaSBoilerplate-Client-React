@@ -1,11 +1,10 @@
-// features/auth/api/auth.api.ts - VERSÃO ATUALIZADA
+import axios from 'axios';
 import api from '@/lib/api/client';
 import type {
   LoginResponse,
   RefreshTokenResponse,
   RegisterUserRequest,
   RegisterUserResponse,
-  SwitchTenantRequest,
   SwitchTenantResponse,
   UserTenantAccessesResponse,
 } from '@/types/auth';
@@ -27,15 +26,20 @@ export interface VerifyEmailResponse {
 
 export interface ResendVerificationRequest {
   email: string;
+  language?: string;
 }
 
-// Cache de validação
-let validationCache: {
+function logApiError(context: string, error: unknown): void {
+  const message = axios.isAxiosError(error) ? error.message : String(error);
+  console.error(`[Auth API] ${context}:`, message);
+}
+
+const validationCache: {
   promise: Promise<boolean> | null;
   timestamp: number;
 } = { promise: null, timestamp: 0 };
 
-const CACHE_DURATION = 30000; // 30 segundos
+const CACHE_DURATION = 30000;
 
 export async function login(data: LoginRequest): Promise<LoginResponse> {
   const response = await api.post<LoginResponse>('/auth/login', data, {
@@ -44,8 +48,8 @@ export async function login(data: LoginRequest): Promise<LoginResponse> {
   return response.data;
 }
 
-export async function refreshToken(): Promise<LoginResponse> {
-  const response = await api.post<LoginResponse>('/auth/refresh', {}, {
+export async function refreshToken(): Promise<RefreshTokenResponse> {
+  const response = await api.post<RefreshTokenResponse>('/auth/refresh', {}, {
     skipAuth: true,
   });
   return response.data;
@@ -53,32 +57,27 @@ export async function refreshToken(): Promise<LoginResponse> {
 
 export async function validateToken(): Promise<boolean> {
   const now = Date.now();
-  
-  // Retorna cache se ainda é válido
+
   if (validationCache.promise && now - validationCache.timestamp < CACHE_DURATION) {
-    console.log('[Auth API] Returning cached validation');
     return validationCache.promise;
   }
-  
-  console.log('[Auth API] Making validation request');
-  
-  // Cria nova promessa de validação
+
   validationCache.promise = (async () => {
     try {
       const response = await api.post<boolean>('/auth/validate', {}, {
         skipAuth: false,
-        skipErrorToast: true,       
-        skipPermissionErrorModal: true, 
+        skipErrorToast: true,
+        skipPermissionErrorModal: true,
       });
       return response.data;
-    } catch (error: any) {
-      console.error('[Auth API] Validation request failed:', error);
+    } catch (error) {
+      logApiError('Validation request failed', error);
       return false;
     }
   })();
-  
+
   validationCache.timestamp = now;
-  
+
   return validationCache.promise;
 }
 
@@ -101,21 +100,21 @@ export async function getUserTenantAccesses(): Promise<UserTenantAccessesRespons
 
 export const register = async (data: RegisterUserRequest): Promise<RegisterUserResponse> => {
   try {
-    console.log('Register API call:', data);
-    
     const response = await api.post<RegisterUserResponse>('/auth/register', {
       email: data.email,
       password: data.password,
       name: data.name || null,
       company: data.company,
       language: data.language,
+      selectedPlanCode: data.selectedPlanCode,
+      billingCycle: data.billingCycle,
+      quantity: data.quantity,
+      discount: data.discount,
     });
-    
-    console.log('Register response:', response.data);
+
     return response.data;
-    
-  } catch (error: any) {
-    console.error('Register API error:', error);
+  } catch (error) {
+    logApiError('Register API error', error);
     throw error;
   }
 };
@@ -125,7 +124,7 @@ export const forgotPassword = async (email: string, language: string): Promise<{
     const response = await api.post<{ message: string }>('/auth/forgot-password', { email, language });
     return response.data;
   } catch (error) {
-    console.error('Forgot password API error:', error);
+    logApiError('Forgot password API error', error);
     throw error;
   }
 };
@@ -138,7 +137,7 @@ export const resetPassword = async (token: string, newPassword: string): Promise
     });
     return response.data;
   } catch (error) {
-    console.error('Reset password API error:', error);
+    logApiError('Reset password API error', error);
     throw error;
   }
 };
@@ -148,22 +147,22 @@ export const verifyEmail = async (token: string): Promise<VerifyEmailResponse> =
     const response = await api.post<VerifyEmailResponse>('/auth/verify-email', {
       token
     });
-    console.log('Verify email response:', response.data);
     return response.data;
-  } catch (error: any) {
-    console.error('Verify email error:', error);
+  } catch (error) {
+    logApiError('Verify email error', error);
     throw error;
   }
 };
 
-export const resendVerificationEmail = async (email: string): Promise<{ success: boolean; message: string }> => {
+export const resendVerificationEmail = async (email: string, language?: string): Promise<{ success: boolean; message: string }> => {
   try {
     const response = await api.post('/auth/resend-verification', {
-      email
+      email,
+      language,
     });
     return response.data;
-  } catch (error: any) {
-    console.error('Resend verification error:', error);
+  } catch (error) {
+    logApiError('Resend verification error', error);
     throw error;
   }
 };

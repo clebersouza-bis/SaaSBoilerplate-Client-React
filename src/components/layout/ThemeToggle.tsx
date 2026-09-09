@@ -24,17 +24,6 @@ export function ThemeToggle() {
     }
   };
 
-  const getCurrentThemeLabel = () => {
-    switch (theme) {
-      case 'dark':
-        return 'Dark';
-      case 'light':
-        return 'Light';
-      default:
-        return 'System';
-    }
-  };
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

@@ -1,23 +1,22 @@
-// features/auth/components/ResetPasswordForm.tsx
 import * as React from 'react';
 import { useState, useEffect } from 'react';
-import { 
-  Eye, 
-  EyeOff, 
-  Lock, 
-  Building2, 
+import {
+  Eye,
+  EyeOff,
+  Lock,
   AlertCircle,
   CheckCircle,
-  Key,
   ArrowLeft
 } from 'lucide-react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { resetPassword } from '../api/auth.api';
 import { useTranslation } from '@/hooks/useTranslation';
+import { extractApiErrorMessage } from '@/lib/api/error-utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { AuthBranding } from './AuthBranding';
 
 // Validação de senha (mesma do Register)
 const validatePassword = (password: string) => {
@@ -111,18 +110,15 @@ export function ResetPasswordForm() {
     }
     
     try {
-      const result = await resetPassword(token, formData.newPassword);
-      console.log('Reset password response:', result);
+      await resetPassword(token, formData.newPassword);
       setSuccess(true);
-      
-      // Redireciona para login após 3 segundos
+
       setTimeout(() => {
         navigate({ to: '/login' });
       }, 3000);
-      
-    } catch (err: any) {
-      console.error('Reset password error:', err);
-      setError(err.response?.data?.message || t('auth.resetPasswordFailed'));
+
+    } catch (err) {
+      setError(extractApiErrorMessage(err, { fallbackMessage: t('auth.resetPasswordFailed') }));
     } finally {
       setIsLoading(false);
     }
@@ -228,16 +224,8 @@ export function ResetPasswordForm() {
         <div className="bg-card/80 backdrop-blur-sm border border-border rounded-2xl shadow-2xl p-8 space-y-6">
           {/* Branding */}
           <div className="text-center space-y-4">
-            <div className="flex justify-center items-center gap-3">
-              <div className="h-12 w-12 bg-primary rounded-xl flex items-center justify-center">
-                <Building2 className="h-6 w-6 text-white" />
-              </div>
-              <div className="text-left">
-                <h1 className="text-2xl font-bold tracking-tight">ELYON</h1>
-                <p className="text-sm text-muted-foreground">AI Hotel Operation</p>
-              </div>
-            </div>
-            
+            <AuthBranding />
+
             <div>
               <h2 className="text-2xl font-semibold tracking-tight">
                 {t('auth.resetPasswordTitle')}

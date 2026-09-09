@@ -1,133 +1,166 @@
-// app/router.tsx - VERSÃO COMPLETA COM PERMISSÕES
 import * as React from 'react';
 import { createRouter, createRoute, createRootRoute } from '@tanstack/react-router';
-import { LoginForm } from '@/features/auth/components/LoginForm';
-import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { DashboardPage } from '@/features/dashboard/components/DashboardPage';
-import { CustomersPage } from '@/features/customers/components/CustomersPage';
-import { RegisterForm } from '@/features/auth/components/RegisterForm';
-import { ForgotPasswordForm } from '@/features/auth/components/ForgotPasswordForm';
-import { ResetPasswordForm } from '@/features/auth/components/ResetPasswordForm';
-import { SettingsPage } from '@/features/settings/components/SettingsPage';
-import { VerifyEmailPage } from '@/features/auth/components/VerifyEmailPage';
-import { ProfilePage } from '@/features/auth/components/ProfilePage';
-import { CustomerDetailsPage } from '@/features/customers/components/CustomerDetailsPage';
-import { InviteConfirmationPage } from '@/features/auth/components/InviteConfirmationPage';
-import { SubscriptionPage } from '@/features/subscription/components/SubscriptionPage';
+import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
+import { RouteLoader } from './RouteLoader';
+import { NotFoundPage } from './NotFoundPage';
 
-// Root route
-const rootRoute = createRootRoute();
+const LoginForm = React.lazy(() =>
+  import('@/features/auth/components/LoginForm').then((module) => ({ default: module.LoginForm }))
+);
+const RegisterForm = React.lazy(() =>
+  import('@/features/auth/components/RegisterForm').then((module) => ({ default: module.RegisterForm }))
+);
+const SubscriptionPage = React.lazy(() =>
+  import('@/features/subscription/components/SubscriptionPage').then((module) => ({
+    default: module.SubscriptionPage,
+  }))
+);
+const ForgotPasswordForm = React.lazy(() =>
+  import('@/features/auth/components/ForgotPasswordForm').then((module) => ({
+    default: module.ForgotPasswordForm,
+  }))
+);
+const ResetPasswordForm = React.lazy(() =>
+  import('@/features/auth/components/ResetPasswordForm').then((module) => ({
+    default: module.ResetPasswordForm,
+  }))
+);
+const VerifyEmailPage = React.lazy(() =>
+  import('@/features/auth/components/VerifyEmailPage').then((module) => ({
+    default: module.VerifyEmailPage,
+  }))
+);
+const InviteConfirmationPage = React.lazy(() =>
+  import('@/features/auth/components/InviteConfirmationPage').then((module) => ({
+    default: module.InviteConfirmationPage,
+  }))
+);
+const DashboardPage = React.lazy(() =>
+  import('@/features/dashboard/components/DashboardPage').then((module) => ({
+    default: module.DashboardPage,
+  }))
+);
+const ProfilePage = React.lazy(() =>
+  import('@/features/auth/components/ProfilePage').then((module) => ({ default: module.ProfilePage }))
+);
+const CustomersPage = React.lazy(() =>
+  import('@/features/customers/components/CustomersPage').then((module) => ({
+    default: module.CustomersPage,
+  }))
+);
+const CustomerDetailsPage = React.lazy(() =>
+  import('@/features/customers/components/CustomerDetailsPage').then((module) => ({
+    default: module.CustomerDetailsPage,
+  }))
+);
+const SettingsPage = React.lazy(() =>
+  import('@/features/settings/components/SettingsPage').then((module) => ({
+    default: module.SettingsPage,
+  }))
+);
 
-//  (public routes)
+function renderLazy(Component: React.LazyExoticComponent<React.ComponentType>) {
+  return (
+    <React.Suspense fallback={<RouteLoader />}>
+      <Component />
+    </React.Suspense>
+  );
+}
+
+function renderProtected(
+  Component: React.LazyExoticComponent<React.ComponentType>,
+  requiredPermissions?: string[]
+) {
+  return (
+    <ProtectedRoute requiredPermissions={requiredPermissions}>
+      <AppLayout>
+        <React.Suspense fallback={<RouteLoader />}>
+          <Component />
+        </React.Suspense>
+      </AppLayout>
+    </ProtectedRoute>
+  );
+}
+
+const rootRoute = createRootRoute({
+  notFoundComponent: () => <NotFoundPage />,
+});
+
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/login',
-  component: LoginForm,
+  component: () => renderLazy(LoginForm),
 });
 
 const registerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/register',
-  component: RegisterForm,
+  component: () => renderLazy(RegisterForm),
 });
 
 const subscriptionRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/subscription',
-  component: SubscriptionPage,
+  component: () => renderLazy(SubscriptionPage),
 });
 
 const forgotPasswordRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/forgot-password',
-  component: ForgotPasswordForm,
+  component: () => renderLazy(ForgotPasswordForm),
 });
 
 const resetPasswordRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/reset-password',
-  component: ResetPasswordForm,
+  component: () => renderLazy(ResetPasswordForm),
 });
 
 const verifyEmailPage = createRoute({
   getParentRoute: () => rootRoute,
   path: '/verify-email',
-  component: VerifyEmailPage,
+  component: () => renderLazy(VerifyEmailPage),
 });
 
 const inviteConfirmationPage = createRoute({
   getParentRoute: () => rootRoute,
   path: '/invite/confirm',
-  component: InviteConfirmationPage,
-  validateSearch: (search: Record<string, unknown>) => {
-    return {
-      token: search.token as string | undefined,
-      email: search.email as string | undefined,
-    };
-  },
+  component: () => renderLazy(InviteConfirmationPage),
+  validateSearch: (search: Record<string, unknown>) => ({
+    token: search.token as string | undefined,
+    email: search.email as string | undefined,
+  }),
 });
 
-// Dashboard route (protected with permission)
 const dashboardRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: () => (
-    <ProtectedRoute requiredPermissions={['dashboard.view']}>
-      <AppLayout>
-        <DashboardPage />
-      </AppLayout>
-    </ProtectedRoute>
-  ),
+  component: () => renderProtected(DashboardPage, ['dashboard.view']),
 });
 
-// Profile route (protected with permission)
 const profileRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/profile',
-  component: () => (
-    <ProtectedRoute>
-      <AppLayout>
-        <ProfilePage />
-      </AppLayout>
-    </ProtectedRoute>
-  ),
+  component: () => renderProtected(ProfilePage),
 });
 
 const customersRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/customers',
-  component: () => (
-    <ProtectedRoute requiredPermissions={['customers.read']}>
-      <AppLayout>
-        <CustomersPage />
-      </AppLayout>
-    </ProtectedRoute>
-  ),
+  component: () => renderProtected(CustomersPage, ['customers.read']),
 });
 
 const customerDetailsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/customers/$id',
-  component: () => (
-    <ProtectedRoute requiredPermissions={['customers.read']}>
-      <AppLayout>
-        <CustomerDetailsPage />
-      </AppLayout>
-    </ProtectedRoute>
-  ),
+  component: () => renderProtected(CustomerDetailsPage, ['customers.read']),
 });
 
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/settings',
-  component: () => (
-    <ProtectedRoute requiredPermissions={['settings.view']}>
-      <AppLayout>
-        <SettingsPage />
-      </AppLayout>
-    </ProtectedRoute>
-  ),
+  component: () => renderProtected(SettingsPage, ['settings.view']),
 });
 
 const settingsBillingRoute = createRoute({
@@ -136,13 +169,14 @@ const settingsBillingRoute = createRoute({
   component: () => (
     <ProtectedRoute requiredPermissions={['settings.view']}>
       <AppLayout>
-        <SettingsPage initialTab="billing" />
+        <React.Suspense fallback={<RouteLoader />}>
+          <SettingsPage initialTab="billing" />
+        </React.Suspense>
       </AppLayout>
     </ProtectedRoute>
   ),
 });
 
-// Create route tree
 const routeTree = rootRoute.addChildren([
   loginRoute,
   registerRoute,
@@ -157,14 +191,10 @@ const routeTree = rootRoute.addChildren([
   verifyEmailPage,
   profileRoute,
   inviteConfirmationPage,
-
-  // settingsRoute,
 ]);
 
-// Create router
 export const router = createRouter({ routeTree });
 
-// Register router for type safety
 declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router;

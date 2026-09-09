@@ -18,6 +18,7 @@ interface BillingAccessBlockedModalProps {
   error?: {
     code?: string;
     message?: string;
+    severity?: 'warning' | 'blocking';
     subscriptionStatus?: string;
     gracePeriodEndsUtc?: string;
   };
@@ -31,15 +32,15 @@ export function BillingAccessBlockedModal({
   const { t, hasTranslation, formatDate } = useTranslation();
   const { hasPermission } = usePermissions();
 
-  const canManageBilling = hasPermission('User.HasRoleAdmin') || hasPermission('billing.pay');
+  const canManageBilling = hasPermission('billing.pay');
 
   const tone = useMemo(() => {
-    if (error?.code === 'BILLING_PAST_DUE') {
+    if (error?.severity === 'warning' || error?.code === 'BILLING_PAST_DUE') {
       return 'warning';
     }
 
     return 'critical';
-  }, [error?.code]);
+  }, [error?.code, error?.severity]);
 
   const description = useMemo(() => {
     if (!error?.code) {
@@ -56,6 +57,7 @@ export function BillingAccessBlockedModal({
 
   const handleGoToBilling = () => {
     const path = canManageBilling ? '/settings/billing' : '/settings?tab=billing';
+    onOpenChange(false);
     window.location.href = path;
   };
 

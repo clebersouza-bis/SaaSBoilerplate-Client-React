@@ -2,6 +2,8 @@ import { AxiosError } from 'axios';
 import api from '@/lib/api/client';
 import type {
   BillingActionResponse,
+  BillingHistoryItem,
+  BillingOnboardingStatus,
   CancelSubscriptionRequest,
   ChangePlanRequest,
   ChangePlanResponse,
@@ -11,11 +13,17 @@ import type {
   FeatureAccess,
   PauseSubscriptionRequest,
   PortalSessionResponse,
+  StartOnboardingCheckoutRequest,
   SubscriptionLifecycle,
   SubscriptionSnapshot,
 } from './types';
 
 export const billingApi = {
+  getOnboardingStatus: async (): Promise<BillingOnboardingStatus> => {
+    const { data } = await api.get<BillingOnboardingStatus>('/billing/onboarding-status');
+    return data;
+  },
+
   getSubscription: async (): Promise<SubscriptionSnapshot | null> => {
     try {
       const { data } = await api.get<SubscriptionSnapshot>('/billing/subscription');
@@ -34,10 +42,40 @@ export const billingApi = {
     return data;
   },
 
+  getLifecycleOrNull: async (): Promise<SubscriptionLifecycle | null> => {
+    try {
+      return await billingApi.getLifecycle();
+    } catch (error) {
+      if (error instanceof AxiosError && error.response?.status === 404) {
+        return null;
+      }
+
+      throw error;
+    }
+  },
+
+  getHistory: async (take = 50): Promise<BillingHistoryItem[]> => {
+    const { data } = await api.get<BillingHistoryItem[]>('/billing/history', {
+      params: { take },
+    });
+    return data;
+  },
+
   createCheckoutSession: async (
     payload: CreateCheckoutSessionRequest,
   ): Promise<CheckoutSessionResponse> => {
-    const { data } = await api.post<CheckoutSessionResponse>('/billing/checkout-session', payload);
+    const { data } = await api.post<CheckoutSessionResponse>('/billing/checkout-session', payload, {
+      skipErrorToast: true,
+    });
+    return data;
+  },
+
+  startOnboardingCheckout: async (
+    payload: StartOnboardingCheckoutRequest,
+  ): Promise<CheckoutSessionResponse> => {
+    const { data } = await api.post<CheckoutSessionResponse>('/billing/onboarding-checkout', payload, {
+      skipErrorToast: true,
+    });
     return data;
   },
 

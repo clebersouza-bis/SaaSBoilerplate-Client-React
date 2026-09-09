@@ -20,6 +20,6 @@ export interface User {
     role: Role;
   }>;
   userTenants?: Array<{
-    tenant: any;
+    tenant: { id: string; name: string };
   }>;
 }

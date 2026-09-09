@@ -7,7 +7,7 @@ export interface Role {
   isActive: boolean;
   isSystem?: boolean;
   isDefault?: boolean;
-  tenant?: any;
+  tenant?: { id: string; name: string } | null;
   createdAt: string;
   createdBy?: string;
   updatedAt?: string;

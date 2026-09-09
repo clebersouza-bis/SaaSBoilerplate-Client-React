@@ -1,6 +1,6 @@
 // features/settings/components/RolesManagement.tsx - VERSÃO FINAL OTIMIZADA
 import * as React from 'react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Plus,
   Search,
@@ -20,7 +20,6 @@ import {
   Save,
   X,
   Check,
-  ListChecks,
   AlertCircle,
   Users,
   Filter
@@ -49,6 +48,7 @@ import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
+import type { AxiosError } from 'axios';
 import api from '@/lib/api/client';
 import { extractApiErrorMessage } from '@/lib/api/error-utils';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -70,7 +70,7 @@ interface ApiRole {
   isActive: boolean;
   isDefault: boolean;
   inactiveDate?: string | null;
-  tenant?: any;
+  tenant?: { id: string; name: string } | null;
   permissions: Permission[];
   createdAt: string;
   updatedAt?: string | null;
@@ -136,21 +136,17 @@ export function RolesManagement() {
 
   const [hasLoadedPermissions, setHasLoadedPermissions] = useState(false);
 
-  // Carregar dados iniciais
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setIsLoading(true);
     try {
       const rolesResponse = await api.get('/roles/roles-permissions', {
         skipPermissionErrorModal: true
       });
       setRoles(rolesResponse.data);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error loading roles:', error);
-      if (error.response?.status === 403) {
+      const axiosError = error as AxiosError;
+      if (axiosError.response?.status === 403) {
         setHasPermissionError(true);
         setPermissionError(t('settings.noPermissionToViewRoles'));
         setRoles([]);
@@ -163,7 +159,12 @@ export function RolesManagement() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [t]);
+
+  // Carregar dados iniciais
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   useEffect(() => {
     if (!showRoleDialog) {
@@ -298,10 +299,15 @@ export function RolesManagement() {
 
   const performToggleActive = async (role: ApiRole) => {
     try {
-      await api.patch(`/roles/${role.id}`, { isActive: !role.isActive });
+      await api.put(`/roles/${role.id}`, {
+        name: role.name,
+        description: role.description || '',
+        permissionIds: role.permissions.map((permission) => permission.id),
+        isActive: !role.isActive,
+      });
       toast.success(t('settings.roleUpdated'));
       await loadData();
-    } catch (error) {
+    } catch {
       toast.error(t('common.errorUpdating'));
     }
   };
@@ -380,16 +386,6 @@ export function RolesManagement() {
     }
   };
 
-  const getCategoryColor = (category?: string) => {
-    switch (category?.toLowerCase()) {
-      case 'administration': return 'bg-purple-500/10 text-purple-600';
-      case 'security': return 'bg-red-500/10 text-red-600';
-      case 'data': return 'bg-blue-500/10 text-blue-600';
-      case 'user': return 'bg-green-500/10 text-green-600';
-      default: return 'bg-gray-500/10 text-gray-600';
-    }
-  };
-
   const stats = [
     {
       label: 'settings.totalRoles',
@@ -463,7 +459,7 @@ export function RolesManagement() {
                     {t('common.goBack')}
                   </Button>
                   <Button variant="default" className="flex-1 gap-2" onClick={() => {
-                    const subject = encodeURIComponent('Role Management Access Request');
+                    const subject = encodeURIComponent(t('permission.roleManagementAccessRequest'));
                     window.open(`mailto:admin@company.com?subject=${subject}`, '_blank');
                   }}>
                     <AlertCircle className="h-4 w-4" />
@@ -917,7 +913,6 @@ export function RolesManagement() {
                         {permissionGroups.map((group) => {
                           const selectedInGroup = group.permissions.filter(p => selectedPermissions.has(p.id)).length;
                           const isAllSelected = selectedInGroup === group.permissions.length;
-                          const isPartialSelected = selectedInGroup > 0 && selectedInGroup < group.permissions.length;
                           const isExpanded = expandedGroups.has(group.resource);
 
                           return (

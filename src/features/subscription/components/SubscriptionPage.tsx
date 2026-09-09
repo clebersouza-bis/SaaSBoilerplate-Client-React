@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Sparkles,
   Building2,
+  Building,
   Zap,
   Eye,
   Star,
@@ -14,14 +15,12 @@ import {
   Mail,
   Phone,
   Calendar,
-  Award,
   HeadphonesIcon,
   Lock,
   Eye as EyeIcon,
   EyeOff,
   User,
   ArrowLeft,
-  Hotel,
   AlertCircle,
   CheckCircle,
   Key
@@ -34,7 +33,6 @@ import { Separator } from '@/components/ui/separator';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -56,7 +54,7 @@ interface Plan {
   description: string;
   price: number;
   minMonthly: number;
-  setupFee: number;
+  setupFee: string;
   setupDescription: string;
   icon: React.ElementType;
   color: string;
@@ -105,15 +103,16 @@ const validatePassword = (password: string) => {
 };
 
 export function SubscriptionPage() {
-  const { t, hasTranslation } = useTranslation();
+  const { t, hasTranslation, formatCurrency } = useTranslation();
   const navigate = useNavigate();
+  const formRef = React.useRef<HTMLDivElement>(null);
 
   // Plan & Billing
   const [selectedPlan, setSelectedPlan] = useState<string>('autopilot');
   const [billingCycle, setBillingCycle] = useState<string>('monthly');
-  const [rooms, setRooms] = useState<number>(50);
-  const [roomsInput, setRoomsInput] = useState<string>('50');
-  
+  const [rooms, setRooms] = useState<number>(100);
+  const [roomsInput, setRoomsInput] = useState<string>('100');
+
   // Registration Form
   const [fullName, setFullName] = useState('');
   const [companyName, setCompanyName] = useState('');
@@ -123,7 +122,7 @@ export function SubscriptionPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [promoCode, setPromoCode] = useState('');
   const [agreeTerms, setAgreeTerms] = useState(false);
-  
+
   // UI State
   const [showContactDialog, setShowContactDialog] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -143,9 +142,9 @@ export function SubscriptionPage() {
       description: t('subscription.plans.core.description'),
       price: 1.50,
       minMonthly: 150,
-      setupFee: 0,
+      setupFee: t('subscription.setupNeedsEvaluation'),
       setupDescription: t('subscription.plans.core.setupDescription'),
-      icon: Building2,
+      icon: Building,
       color: 'text-blue-500',
       bgColor: 'bg-blue-500',
       borderColor: 'border-blue-500',
@@ -170,7 +169,7 @@ export function SubscriptionPage() {
       description: t('subscription.plans.autopilot.description'),
       price: 2.75,
       minMonthly: 0,
-      setupFee: 1500,
+      setupFee: t('subscription.setupNeedsEvaluation'),
       setupDescription: t('subscription.plans.autopilot.setupDescription'),
       icon: Zap,
       color: 'text-purple-500',
@@ -197,15 +196,15 @@ export function SubscriptionPage() {
       description: t('subscription.plans.vision.description'),
       price: 4.00,
       minMonthly: 0,
-      setupFee: 5000,
+      setupFee: t('subscription.setupNeedsEvaluation'),
       setupDescription: t('subscription.plans.vision.setupDescription'),
       icon: Eye,
       color: 'text-amber-500',
       bgColor: 'bg-amber-500',
       borderColor: 'border-amber-500',
       badgeColor: 'bg-amber-600',
-      badgeText: 'Enterprise',
-      enterprise: true,
+      badgeText: '',
+      enterprise: false,
       features: [
         { name: t('subscription.features.allAutopilot'), included: true },
         { name: t('subscription.features.aiShiftFeasibility'), included: true },
@@ -221,7 +220,7 @@ export function SubscriptionPage() {
 
   const billingCycles: BillingCycle[] = [
     { value: 'monthly', label: t('subscription.monthly'), discount: 0, months: 1 },
-    { value: 'annual', label: t('subscription.annual'), discount: 20, months: 12 },
+    { value: 'yearly', label: t('subscription.annual'), discount: 20, months: 12 },
   ];
 
   const getSelectedPlan = () => plans.find(p => p.id === selectedPlan) || plans[1];
@@ -264,15 +263,16 @@ export function SubscriptionPage() {
     return basePrice * (1 - discount);
   };
 
-  const calculateSetupFee = () => {
-    if (selectedPlanData.setupFee === 0) return 0;
-    return selectedPlanData.setupFee;
-  };
-
   const calculateTotalFirstYear = () => {
     const monthly = calculateMonthlyPrice();
-    const setup = calculateSetupFee();
-    return (monthly * 12) + setup;
+    return (monthly * 12);
+  };
+
+  const calculateAnnualSavings = (plan: Plan) => {
+    const monthlyTotal = plan.price * rooms;
+    const annualTotal = monthlyTotal * 12;
+    const discountedAnnualTotal = annualTotal * (1 - (selectedCycle.discount / 100));
+    return annualTotal - discountedAnnualTotal;
   };
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -307,39 +307,28 @@ export function SubscriptionPage() {
 
     try {
       const language = localStorage.getItem('i18nextLng') || 'en';
-      
+
       // Register user
       await register({
+        name: fullName || undefined,
         email: companyEmail,
         password: password,
-        name: fullName || undefined,
         company: companyName,
         language: language,
+        selectedPlanCode: selectedPlanData.code,
+        billingCycle: billingCycle,
+        quantity: rooms,
+        discount: selectedCycle.discount > 0 ? selectedCycle.discount : undefined
       });
 
-      // Send subscription data
-      const subscriptionData = {
-        planCode: selectedPlanData.code,
-        billingCycle: billingCycle,
-        rooms: rooms,
-        companyName: companyName,
-        companyEmail: companyEmail,
-        companyPhone: companyPhone || undefined,
-        promoCode: promoCode || undefined
-      };
-      
-      console.log('Subscription data:', subscriptionData);
-      
       setSuccess(true);
-      
+
       toast.success(t('subscription.registrationSuccess'), {
         duration: 5000,
       });
-
-      // Redirect to login after 2 seconds
       setTimeout(() => {
         navigate({ to: '/login' });
-      }, 2000);
+      }, 5000);
 
     } catch (error) {
       toast.error(
@@ -357,18 +346,9 @@ export function SubscriptionPage() {
     }
   };
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    }).format(value);
-  };
-
   const FeatureTooltip = ({ feature }: { feature: PlanFeature }) => {
     if (!feature.tooltip) return null;
-    
+
     return (
       <Dialog>
         <DialogTrigger asChild>
@@ -435,30 +415,32 @@ export function SubscriptionPage() {
         <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/10 rounded-full blur-3xl" />
       </div>
 
-      {/* Top Bar with Logo and Actions */}
-      <div className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center">
-              <Hotel className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="text-lg font-bold">ELYON</span>
-            <Badge variant="outline" className="ml-2 border-primary/30 text-primary">
-              AI Hotel Operation
-            </Badge>
+      <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        {/* Logo - Agora com shrink-0 para nunca espremer */}
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center flex-shrink-0">
+            <Building2 className="h-4 w-4 text-primary-foreground" />
           </div>
-          
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher />
+          <span className="text-lg font-bold whitespace-nowrap">{t('common.appName', { defaultValue: 'ELYON' })}</span>
+          <Badge variant="outline" className="hidden sm:inline-flex border-primary/30 text-primary whitespace-nowrap">
+            {t('common.appTagline', { defaultValue: 'AI Hotel Operation' })}
+          </Badge>
+        </div>
+
+        {/* Actions - justify-end para manter o alinhamento na direita */}
+        <div className="flex items-center gap-2 sm:gap-3 justify-end flex-1 min-w-0">
+          <LanguageSwitcher />
+          <div className="flex-shrink-0">
             <ThemeToggle />
-            <Button 
-              variant="outline" 
-              size="sm"
-              onClick={() => navigate({ to: '/login' })}
-            >
-              {t('auth.signIn')}
-            </Button>
           </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="flex-shrink-0"
+            onClick={() => navigate({ to: '/login' })}
+          >
+            {t('auth.signIn')}
+          </Button>
         </div>
       </div>
 
@@ -556,16 +538,15 @@ export function SubscriptionPage() {
                 key={cycle.value}
                 variant={billingCycle === cycle.value ? "default" : "ghost"}
                 onClick={() => setBillingCycle(cycle.value)}
-                className={`relative px-8 py-2 rounded-full ${
-                  billingCycle === cycle.value 
-                    ? 'bg-primary text-primary-foreground' 
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className={`relative px-8 py-2 rounded-full ${billingCycle === cycle.value
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+                  }`}
               >
                 {cycle.label}
                 {cycle.discount > 0 && (
-                  <Badge 
-                    variant="secondary" 
+                  <Badge
+                    variant="secondary"
                     className="absolute -top-2 -right-2 bg-green-500 text-white border-0 text-xs px-2 py-0.5"
                   >
                     {t('subscription.save', { percent: cycle.discount })}
@@ -581,38 +562,56 @@ export function SubscriptionPage() {
           {plans.map((plan) => {
             const Icon = plan.icon;
             const isSelected = selectedPlan === plan.id;
+
+            // Cálculos de preço
             const monthlyTotal = plan.price * rooms;
             const discountedTotal = monthlyTotal * (1 - (selectedCycle.discount / 100));
             const qualifiesForMin = plan.minMonthly > 0 && discountedTotal < plan.minMonthly;
+            const finalPrice = qualifiesForMin ? plan.minMonthly : discountedTotal;
+            const annualSavings = calculateAnnualSavings(plan);
 
             return (
               <Card
                 key={plan.id}
-                onClick={() => setSelectedPlan(plan.id)}
-                className={`relative cursor-pointer transition-all duration-300 ${
-                  isSelected 
-                    ? `ring-4 ring-${plan.color.replace('text-', '')} shadow-2xl scale-[1.02] bg-card`
-                    : 'hover:shadow-xl hover:scale-[1.01] bg-card/50 backdrop-blur-sm hover:bg-card/80'
-                } border-2 ${
-                  isSelected ? plan.borderColor : 'border-border'
-                }`}
+                onClick={() => {
+                  setSelectedPlan(plan.id);
+                  if (formRef.current) {
+                    const yOffset = -100;
+                    const y = formRef.current.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                    window.scrollTo({ top: y, behavior: 'smooth' });
+                  }
+                }}
+                className={`relative cursor-pointer transition-all duration-300 ${isSelected
+                  ? `ring-4 ring-primary shadow-2xl scale-[1.02] bg-card`
+                  : 'hover:shadow-xl hover:scale-[1.01] bg-card/50 backdrop-blur-sm hover:bg-card/80'
+                  } border-2 ${isSelected ? plan.borderColor : 'border-border'}`}
               >
-                {/* Popular Badge */}
+                {/* Badges */}
                 {plan.popular && (
-                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-10">
-                    <Badge className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-1.5 text-sm font-bold shadow-lg">
-                      <Star className="h-3.5 w-3.5 mr-1 fill-current" />
+                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
+                    <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 px-4 py-1 shadow-lg">
+                      <Star className="h-3 w-3 mr-1 fill-current" />
                       {t('subscription.mostPopular')}
                     </Badge>
                   </div>
                 )}
-
-                {/* Enterprise Badge */}
                 {plan.enterprise && (
-                  <div className="absolute top-4 right-4">
-                    <Badge variant="outline" className="border-amber-500/30 bg-amber-500/10 text-amber-500 px-3 py-1">
-                      <Award className="h-3 w-3 mr-1" />
+                  <div className="absolute top-4 right-4 z-10">
+                    <Badge variant="outline" className="border-amber-500 text-amber-500 bg-amber-500/10">
                       {t('subscription.enterprise')}
+                    </Badge>
+                  </div>
+                )}
+
+                {/* Savings Badge */}
+                {billingCycle === 'yearly' && annualSavings > 0 && (
+                  <div className="absolute top-4 left-4 z-10">
+                    <Badge className="bg-green-500 text-white border-0 shadow-lg flex items-center gap-1">
+                      <Sparkles className="h-3 w-3" />
+                      {t('subscription.saveAmountPerYear', {
+                        amount: formatCurrency(annualSavings),
+                        defaultValue: `Save ${formatCurrency(annualSavings)}/year`,
+                      })}
                     </Badge>
                   </div>
                 )}
@@ -621,16 +620,13 @@ export function SubscriptionPage() {
                   <div className={`w-16 h-16 mx-auto mb-4 rounded-2xl ${plan.bgColor} bg-opacity-20 flex items-center justify-center border-2 ${plan.borderColor}`}>
                     <Icon className={`h-8 w-8 ${plan.color}`} />
                   </div>
-                  <CardTitle className="text-2xl font-bold">
-                    {plan.name}
-                  </CardTitle>
+                  <CardTitle className="text-2xl font-bold">{plan.name}</CardTitle>
                   <CardDescription className="text-base text-muted-foreground">
                     {plan.description}
                   </CardDescription>
                 </CardHeader>
 
                 <CardContent className="space-y-6">
-                  {/* Price */}
                   <div className="text-center">
                     <div className="flex items-baseline justify-center gap-1">
                       <span className="text-3xl font-bold">
@@ -640,33 +636,31 @@ export function SubscriptionPage() {
                         {t('subscription.perRoomMonth')}
                       </span>
                     </div>
-                    
-                    {isSelected && (
-                      <div className="mt-3 p-3 bg-muted/30 rounded-lg border border-border">
-                        <div className="text-sm text-muted-foreground mb-1">{t('subscription.yourPrice')}</div>
-                        <div className="flex items-baseline justify-center gap-2">
-                          {selectedCycle.discount > 0 && (
-                            <span className="text-sm line-through text-muted-foreground">
-                              {formatCurrency(monthlyTotal)}
-                            </span>
-                          )}
-                          <span className="text-2xl font-bold text-primary">
-                            {formatCurrency(discountedTotal)}
-                          </span>
-                          <span className="text-sm text-muted-foreground">
-                            {t('subscription.perMonth')}
-                          </span>
-                        </div>
-                        
-                        {qualifiesForMin && (
-                          <Alert variant="destructive" className="mt-2 bg-destructive/10 border-destructive/30">
-                            <AlertDescription className="text-xs text-destructive">
-                              {t('subscription.minimumRequired', { amount: formatCurrency(plan.minMonthly) })}
-                            </AlertDescription>
-                          </Alert>
-                        )}
+
+                    {/* Comparativo de preço visível em todos os planos */}
+                    <div className="mt-3 p-3 bg-muted/30 rounded-lg border border-border">
+                      <div className="text-xs text-muted-foreground mb-1 uppercase tracking-wider font-semibold">
+                        {t('subscription.estimatedTotal')}
                       </div>
-                    )}
+                      <div className="flex items-baseline justify-center gap-2">
+                        {selectedCycle.discount > 0 && (
+                          <span className="text-sm line-through text-muted-foreground">
+                            {formatCurrency(monthlyTotal)}
+                          </span>
+                        )}
+                        <span className={`text-2xl font-bold ${isSelected ? 'text-primary' : 'text-foreground'}`}>
+                          {formatCurrency(finalPrice)}
+                        </span>
+                        <span className="text-sm text-muted-foreground">
+                          {t('subscription.perMonth')}
+                        </span>
+                      </div>
+                      {qualifiesForMin && (
+                        <div className="text-[10px] text-amber-600 dark:text-amber-400 font-bold mt-1">
+                          {t('subscription.minimumApplied')}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <Separator />
@@ -675,9 +669,8 @@ export function SubscriptionPage() {
                   <div className="space-y-3">
                     {plan.features.map((feature, index) => (
                       <div key={index} className="flex items-start">
-                        <div className={`flex-shrink-0 w-5 h-5 mt-0.5 rounded-full flex items-center justify-center ${
-                          feature.included ? 'bg-green-500/20 text-green-500' : 'bg-muted text-muted-foreground'
-                        }`}>
+                        <div className={`flex-shrink-0 w-5 h-5 mt-0.5 rounded-full flex items-center justify-center ${feature.included ? 'bg-green-500/20 text-green-500' : 'bg-muted text-muted-foreground'
+                          }`}>
                           <Check className={`h-3 w-3 ${feature.included ? '' : 'opacity-50'}`} />
                         </div>
                         <span className={`text-sm ml-3 ${!feature.included && 'text-muted-foreground'}`}>
@@ -690,52 +683,45 @@ export function SubscriptionPage() {
 
                   <Separator />
 
-                  {/* Setup & Minimum */}
+                  {/* Setup Fee */}
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">{t('subscription.setup')}:</span>
-                      <span className={plan.setupFee === 0 ? 'text-green-500 font-medium' : ''}>
-                        {plan.setupFee === 0 ? t('subscription.free') : formatCurrency(plan.setupFee)}
+                      <span className="font-medium text-primary">
+                        {t('subscription.setupNeedsEvaluation')}
                       </span>
                     </div>
-                    {plan.setupDescription && (
-                      <div className="text-xs text-muted-foreground">
-                        {plan.setupDescription}
-                      </div>
-                    )}
-                    
-                    {plan.minMonthly > 0 && (
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">{t('subscription.minimum')}:</span>
-                        <span className="font-medium">{formatCurrency(plan.minMonthly)}</span>
-                      </div>
-                    )}
                   </div>
                 </CardContent>
 
                 <CardFooter>
-                  <div className={`w-full py-2 px-4 rounded-lg text-center font-medium border-2 ${
-                    isSelected 
-                      ? `${plan.borderColor} bg-${plan.color.replace('text-', '')} bg-opacity-10`
-                      : 'border-border text-muted-foreground'
-                  }`}>
+                  <div className={`w-full py-2 px-4 rounded-lg text-center font-bold border-2 transition-all duration-200 ${isSelected
+                    ? `${plan.borderColor} ${plan.bgColor} bg-opacity-10 ${plan.color}`
+                    : 'border-border text-muted-foreground'
+                    }`}>
                     {isSelected ? t('subscription.selected') : t('subscription.clickToSelect')}
                   </div>
                 </CardFooter>
+
+                <div className="mt-4 pt-2 border-t border-border/50">
+                  <p className="text-[10px] leading-tight text-muted-foreground/70 italic">
+                    {t('subscription.pmsIntegrationRequired')}
+                  </p>
+                </div>
               </Card>
             );
           })}
         </div>
 
         {/* Registration Form */}
-        <Card className="bg-card/80 backdrop-blur-sm border-border shadow-2xl">
+        <Card ref={formRef} className="bg-card/80 backdrop-blur-sm border-border shadow-2xl">
           <CardHeader className="border-b border-border">
             <CardTitle className="text-2xl">{t('subscription.createAccount')}</CardTitle>
             <CardDescription className="text-muted-foreground">
               {t('subscription.createAccountDescription')}
             </CardDescription>
           </CardHeader>
-          
+
           <CardContent className="p-8">
             <form onSubmit={handleRegister} className="space-y-6">
               {/* Error Message */}
@@ -814,7 +800,7 @@ export function SubscriptionPage() {
                         value={companyPhone}
                         onChange={(e) => setCompanyPhone(e.target.value)}
                         className="pl-10 bg-background/50 border-input focus:border-primary focus:ring-2 focus:ring-primary/20"
-                        placeholder="+55 11 99999-9999"
+                        placeholder={t('subscription.phoneNumberPlaceholder', { defaultValue: '+1 555 000 1234' })}
                         disabled={isLoading}
                       />
                     </div>
@@ -861,8 +847,8 @@ export function SubscriptionPage() {
                             {t(`auth.${passwordValidation.strengthText.toLowerCase()}`)}
                           </span>
                         </div>
-                        <Progress 
-                          value={(passwordValidation.strength / 5) * 100} 
+                        <Progress
+                          value={(passwordValidation.strength / 5) * 100}
                           className="h-1.5 bg-muted"
                         />
                         <div className="grid grid-cols-2 gap-1 text-xs text-muted-foreground">
@@ -922,9 +908,8 @@ export function SubscriptionPage() {
                         type={showConfirmPassword ? "text" : "password"}
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        className={`pl-10 pr-10 bg-background/50 border-input focus:ring-2 focus:ring-primary/20 ${
-                          confirmPassword && !passwordsMatch ? 'border-destructive' : ''
-                        }`}
+                        className={`pl-10 pr-10 bg-background/50 border-input focus:ring-2 focus:ring-primary/20 ${confirmPassword && !passwordsMatch ? 'border-destructive' : ''
+                          }`}
                         placeholder="••••••••"
                         required
                         disabled={isLoading}
@@ -941,11 +926,10 @@ export function SubscriptionPage() {
                         )}
                       </button>
                     </div>
-                    
+
                     {confirmPassword && (
-                      <div className={`flex items-center gap-1 text-xs ${
-                        passwordsMatch ? 'text-green-600' : 'text-destructive'
-                      }`}>
+                      <div className={`flex items-center gap-1 text-xs ${passwordsMatch ? 'text-green-600' : 'text-destructive'
+                        }`}>
                         {passwordsMatch ? (
                           <CheckCircle className="h-3 w-3" />
                         ) : (
@@ -967,7 +951,7 @@ export function SubscriptionPage() {
                       value={promoCode}
                       onChange={(e) => setPromoCode(e.target.value)}
                       className="bg-background/50 border-input focus:border-primary focus:ring-2 focus:ring-primary/20"
-                      placeholder="EXCLUSIVE2024"
+                      placeholder={t('subscription.promoCodePlaceholder', { defaultValue: 'PROMO2024' })}
                       disabled={isLoading}
                     />
                   </div>
@@ -991,40 +975,86 @@ export function SubscriptionPage() {
                 </div>
               </div>
 
-              {/* Price Summary */}
-              <div className="mt-6 p-4 bg-muted/30 rounded-lg border border-border">
-                <h3 className="font-medium mb-3">{t('subscription.priceSummary')}</h3>
-                <div className="space-y-2">
+              {/* Price Summary - Versão Ajustada */}
+              <div className="mt-6 p-4 bg-primary/5 rounded-lg border border-primary/20">
+                <h3 className="font-bold text-sm uppercase tracking-wider mb-4 text-primary">
+                  {t('subscription.priceSummary')}
+                </h3>
+
+                <div className="space-y-3">
+                  {/* Base Monthly Reference */}
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">{t('subscription.basePrice')}:</span>
-                    <span>{formatCurrency(selectedPlanData.price * rooms)}{t('subscription.perMonth')}</span>
+                    <span className="font-medium">
+                      {formatCurrency(selectedPlanData.price * rooms)}
+                      <span className="text-[10px] ml-1 uppercase">{t('subscription.perMonth')}</span>
+                    </span>
                   </div>
-                  
-                  {selectedCycle.discount > 0 && (
-                    <div className="flex justify-between text-sm text-green-600">
-                      <span>{t('subscription.discount', { percent: selectedCycle.discount })}:</span>
-                      <span>-{formatCurrency((selectedPlanData.price * rooms) * (selectedCycle.discount / 100))}</span>
-                    </div>
-                  )}
-                  
-                  <Separator />
-                  
-                  <div className="flex justify-between font-medium">
-                    <span>{t('subscription.monthlyTotal')}:</span>
-                    <span className="text-primary text-lg">{formatCurrency(calculateMonthlyPrice())}</span>
-                  </div>
-                  
-                  {calculateSetupFee() > 0 && (
+
+                  {/* Annual Regular Price - Movido para antes do savings */}
+                  {billingCycle === 'yearly' && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">{t('subscription.setupFee')}:</span>
-                      <span>{formatCurrency(calculateSetupFee())}</span>
+                      <span className="text-muted-foreground">{t('subscription.regularAnnualPrice')}:</span>
+                      <span className="line-through text-gray-600 dark:text-gray-400 font-medium">
+                        {formatCurrency(selectedPlanData.price * rooms * 12)}
+                      </span>
                     </div>
                   )}
-                  
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{t('subscription.firstYearTotal')}:</span>
-                    <span>{formatCurrency(calculateTotalFirstYear())}</span>
-                  </div>
+
+                  {/* Seção de Savings - Agora vem depois do regular annual price */}
+                  {billingCycle === 'yearly' ? (
+                    <div className="space-y-2 p-3 bg-green-500/10 rounded-md border border-green-500/20">
+                      <div className="flex justify-between text-sm items-center">
+                        <span className="text-green-700 dark:text-green-400 font-medium">
+                          {t('subscription.annualSavingsHighlight')}:
+                        </span>
+                        <span className="text-green-700 dark:text-green-400 font-bold text-lg">
+                          -{formatCurrency((selectedPlanData.price * rooms * 12) * (selectedCycle.discount / 100))}
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-green-600 dark:text-green-500 text-right uppercase font-bold">
+                        {selectedCycle.discount}% {t('subscription.offDescription')}
+                      </div>
+                    </div>
+                  ) : (
+                    selectedCycle.discount > 0 && (
+                      <div className="flex justify-between text-sm text-green-600 font-medium">
+                        <span>{t('subscription.discount', { percent: selectedCycle.discount })}:</span>
+                        <span>-{formatCurrency((selectedPlanData.price * rooms) * (selectedCycle.discount / 100))}</span>
+                      </div>
+                    )
+                  )}
+
+                  <Separator className="bg-primary/10" />
+
+                  {/* Monthly Total - Sempre visível */}
+                  {/* <div className="flex justify-between items-baseline">
+                    <span className="text-sm font-medium">{t('subscription.monthlyTotal')}:</span>
+                    <div className="text-right">
+                      <span className="text-2xl font-bold text-primary">
+                        {formatCurrency(calculateMonthlyPrice())}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground block uppercase">
+                        {t('subscription.billedMonthly')}
+                      </span>
+                    </div>
+                  </div> */}
+
+                  {/* TOTAL FIRST YEAR - O destaque final */}
+                  {billingCycle === 'yearly' && (
+                    <div className="mt-4 pt-4 border-t border-dashed border-primary/30">
+                      <div className="flex justify-between items-center p-2 bg-primary text-primary-foreground rounded-md shadow-lg">
+                        <span className="text-xs font-bold uppercase">{t('subscription.firstYearTotal')}:</span>
+                        <span className="text-xl font-black">
+                          {formatCurrency(calculateTotalFirstYear())}
+                        </span>
+                      </div>
+
+                      <p className="text-[10px] text-center mt-2 text-muted-foreground italic">
+                        * {t('subscription.annualBilledDisclaimer')}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1068,7 +1098,7 @@ export function SubscriptionPage() {
                       </>
                     )}
                   </Button>
-                  
+
                   <Button
                     type="button"
                     variant="outline"
@@ -1094,24 +1124,24 @@ export function SubscriptionPage() {
                 {t('subscription.contactSalesDescription')}
               </DialogDescription>
             </DialogHeader>
-            
+
             <div className="space-y-4 py-4">
               <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg border border-border">
                 <Phone className="h-5 w-5 text-primary" />
                 <div>
                   <p className="text-sm font-medium">{t('subscription.callUs')}</p>
-                  <p className="text-xs text-muted-foreground">+1 (888) 555-0123</p>
+                  <p className="text-xs text-muted-foreground">{t('subscription.contactPhone', { defaultValue: '+1 (888) 555-0123' })}</p>
                 </div>
               </div>
-              
+
               <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg border border-border">
                 <Mail className="h-5 w-5 text-primary" />
                 <div>
                   <p className="text-sm font-medium">{t('subscription.emailUs')}</p>
-                  <p className="text-xs text-muted-foreground">sales@elyon.com</p>
+                  <p className="text-xs text-muted-foreground">{t('subscription.contactEmail', { defaultValue: 'sales@elyon.com' })}</p>
                 </div>
               </div>
-              
+
               <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg border border-border">
                 <Calendar className="h-5 w-5 text-primary" />
                 <div>
@@ -1127,7 +1157,10 @@ export function SubscriptionPage() {
         <div className="mt-12 text-center">
           <Separator />
           <div className="text-xs text-muted-foreground space-y-2 mt-6">
-            <p>© {new Date().getFullYear()} ELYON AI Hotel Operation. {t('common.allRightsReserved')}</p>
+            <p>
+              © {new Date().getFullYear()} {t('common.appName', { defaultValue: 'ELYON' })}{' '}
+              {t('common.appTagline', { defaultValue: 'AI Hotel Operation' })}. {t('common.allRightsReserved')}
+            </p>
             <div className="flex justify-center gap-6">
               <button className="hover:text-foreground transition-colors">{t('auth.privacyPolicy')}</button>
               <button className="hover:text-foreground transition-colors">{t('auth.termsOfService')}</button>

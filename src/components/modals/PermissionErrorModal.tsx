@@ -8,9 +8,10 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { ShieldAlert, Lock, Mail, HelpCircle, Copy, ExternalLink, AlertCircle } from 'lucide-react';
+import { Lock, Mail, HelpCircle, Copy, ExternalLink, AlertCircle } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useEffect, useState } from 'react';
+import { toast } from '@/hooks/use-toast';
 
 interface PermissionErrorModalProps {
   open: boolean;
@@ -62,7 +63,7 @@ export function PermissionErrorModal({
     
     navigator.clipboard.writeText(textToCopy)
       .then(() => {
-        alert('Error details copied to clipboard');
+        toast({ description: t('permission.detailsCopied') });
       })
       .catch(err => {
         console.error('Failed to copy:', err);
@@ -70,21 +71,9 @@ export function PermissionErrorModal({
   };
 
   const handleRequestAccess = () => {
-    // Integração com sistema de request de acesso
-    console.log('Requesting access for:', error);
-    
-    // Exemplo de implementação:
-    const requestData = {
-      resource: error?.resource,
-      action: error?.action,
-      requestedAt: new Date().toISOString(),
-      reason: 'Need access to perform job duties'
-    };
-    
-    // Aqui você faria uma chamada API para seu sistema de requests
-    // api.post('/access-requests', requestData, { skipPermissionErrorModal: true });
-    
-    alert(t('permission.requestSubmitted'));
+    // No backend access-request endpoint exists yet; this only acknowledges the
+    // user's intent locally. Wire this up once the backend exposes one.
+    toast({ description: t('permission.requestSubmitted') });
     onOpenChange(false);
   };
 

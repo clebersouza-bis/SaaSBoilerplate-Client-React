@@ -1,7 +1,8 @@
 // features/customers/hooks/useCustomerMutations.ts
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { AxiosError } from 'axios';
 import { customerApi } from '../api/customers.api';
-import type { UpdateCustomerRequest, CreateCustomerRequest } from '@/types/customer';
+import type { UpdateCustomerRequest } from '@/types/customer';
 import { toast } from '@/hooks/use-toast';
 import { useState } from 'react';
 
@@ -29,19 +30,12 @@ export function useUpdateCustomer() {
           description: `Customer "${updatedCustomer.name}" updated successfully`,
         });
       },
-      onError: (error: any) => {
+      onError: (error: AxiosError) => {
         if (error.response?.status === 403) {
           setPermissionError({
             show: true,
             resource: 'customer',
             action: 'update'
-          });
-          
-          // Log para analytics
-          console.warn('Permission denied for customer update', {
-            userId: 'current-user-id', // Você pegaria do auth store
-            customerId: error.config?.data?.customerId,
-            timestamp: new Date().toISOString()
           });
         }
         // Outros erros são tratados pelo interceptor
@@ -72,7 +66,7 @@ export function useCreateCustomer() {
           description: `Customer "${newCustomer.name}" created successfully`,
         });
       },
-      onError: (error: any) => {
+      onError: (error: AxiosError) => {
         if (error.response?.status === 403) {
           setPermissionError({
             show: true,

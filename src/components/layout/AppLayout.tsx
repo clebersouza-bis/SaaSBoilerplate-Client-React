@@ -19,6 +19,7 @@ import { usePermissions } from '@/features/auth/hooks/usePermissions';
 import { ThemeToggle } from './ThemeToggle';
 import { UserMenu } from './UserMenu';
 import { useTranslation } from '@/hooks/useTranslation';
+import { Building2 } from 'lucide-react';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -31,26 +32,26 @@ export function AppLayout({ children }: AppLayoutProps) {
   const { hasPermission } = usePermissions();
 
   const menuItems = [
-    { 
+    {
       label: t('navigation.dashboard'),
-      to: '/', 
-      icon: Home, 
+      to: '/',
+      icon: Home,
       permission: 'dashboard.view',
-      badge: null 
+      badge: null
     },
-    { 
+    {
       label: t('navigation.customers'),
-      to: '/customers', 
-      icon: Users, 
+      to: '/customers',
+      icon: Users,
       permission: 'customers.read',
-      badge: null 
+      badge: null
     },
-    { 
+    {
       label: t('navigation.settings'),
-      to: '/settings', 
-      icon: Settings, 
+      to: '/settings',
+      icon: Settings,
       permission: 'settings.view',
-      badge: null 
+      badge: null
     },
   ];
 
@@ -86,19 +87,21 @@ export function AppLayout({ children }: AppLayoutProps) {
         `}>
           {!sidebarCollapsed && (
             <div className="flex items-center gap-2">
-              <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold">B</span>
-              </div>
-              <div>
-                <h1 className="font-bold text-gray-900 dark:text-white">BIS</h1>
-                <p className="text-xs text-gray-500 dark:text-gray-400">Professional</p>
+              <div className="flex justify-center items-center gap-3">
+                <div className="h-12 w-12 bg-primary rounded-xl flex items-center justify-center">
+                  <Building2 className="h-6 w-6 text-white" />
+                </div>
+                <div className="text-left">
+                  <h1 className="text-2xl font-bold tracking-tight">{t('common.appName')}</h1>
+                  <p className="text-sm text-muted-foreground">{t('common.appTagline')}</p>
+                </div>
               </div>
             </div>
           )}
 
           {sidebarCollapsed && (
             <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold">B</span>
+              <span className="text-white font-bold">E</span>
             </div>
           )}
 
@@ -106,6 +109,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           <Button
             className="lg:hidden absolute right-4 top-4"
             onClick={() => setMobileMenuOpen(false)}
+            aria-label={t('common.closeMenu')}
           >
             <X className="h-5 w-5" />
           </Button>
@@ -150,10 +154,10 @@ export function AppLayout({ children }: AppLayoutProps) {
           {!sidebarCollapsed && (
             <div className="space-y-2">
               <div className="text-xs text-gray-500 dark:text-gray-400">
-                v1.0.0 • ELYON
+                {t('common.appVersionFooter', { version: '1.0.0', name: t('common.appName') })}
               </div>
               <div className="text-xs text-gray-400 dark:text-gray-500">
-                © {new Date().getFullYear()} BIS Corp
+                {t('common.copyrightFooter', { year: new Date().getFullYear() })}
               </div>
             </div>
           )}
@@ -184,6 +188,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             <Button
               className="lg:hidden"
               onClick={() => setMobileMenuOpen(true)}
+              aria-label={t('common.openMenu')}
             >
               <Menu className="h-5 w-5" />
             </Button>
@@ -193,16 +198,16 @@ export function AppLayout({ children }: AppLayoutProps) {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
                 placeholder={t('common.search')}
+                aria-label={t('common.search')}
                 className="pl-10 w-64 lg:w-80"
               />
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Notifications */}
-            <Button variant="ghost" size="sm" className="relative">
+            {/* Notifications (no live notification source wired yet) */}
+            <Button variant="ghost" size="sm" aria-label={t('common.notifications')}>
               <Bell className="h-5 w-5" />
-              <span className="absolute -top-1 -right-1 h-2 w-2 bg-red-500 rounded-full"></span>
             </Button>
 
             {/* Theme Toggle (mantido no header - mais usado) */}

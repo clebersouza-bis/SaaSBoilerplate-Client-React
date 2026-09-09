@@ -8,12 +8,15 @@ import type {
   CreateCheckoutSessionRequest,
   CreatePortalSessionRequest,
   PauseSubscriptionRequest,
+  StartOnboardingCheckoutRequest,
 } from '@/features/billing/api/types';
 
 export const BILLING_QUERY_KEYS = {
   all: ['billing'] as const,
+  onboardingStatus: ['billing', 'onboarding-status'] as const,
   subscription: ['billing', 'subscription'] as const,
   lifecycle: ['billing', 'lifecycle'] as const,
+  history: ['billing', 'history'] as const,
   featureAccess: (featureCode: string) => ['billing', 'feature-access', featureCode] as const,
 };
 
@@ -22,22 +25,54 @@ function useInvalidateBillingQueries() {
 
   return () =>
     Promise.all([
+      queryClient.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.onboardingStatus }),
       queryClient.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.subscription }),
       queryClient.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.lifecycle }),
+      queryClient.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.history }),
     ]);
+}
+
+export function useBillingOnboardingStatus() {
+  return useQuery({
+    queryKey: BILLING_QUERY_KEYS.onboardingStatus,
+    queryFn: billingApi.getOnboardingStatus,
+    retry: 1,
+  });
 }
 
 export function useBillingSubscription() {
   return useQuery({
     queryKey: BILLING_QUERY_KEYS.subscription,
     queryFn: billingApi.getSubscription,
+    retry: (failureCount, error) => {
+      if (error instanceof AxiosError && (error.response?.status === 402 || error.response?.status === 404)) {
+        return false;
+      }
+
+      return failureCount < 1;
+    },
   });
 }
 
 export function useBillingLifecycle() {
   return useQuery({
     queryKey: BILLING_QUERY_KEYS.lifecycle,
-    queryFn: billingApi.getLifecycle,
+    queryFn: billingApi.getLifecycleOrNull,
+    retry: (failureCount, error) => {
+      if (error instanceof AxiosError && (error.response?.status === 402 || error.response?.status === 404)) {
+        return false;
+      }
+
+      return failureCount < 1;
+    },
+  });
+}
+
+export function useBillingHistory(take = 50) {
+  return useQuery({
+    queryKey: [...BILLING_QUERY_KEYS.history, take],
+    queryFn: () => billingApi.getHistory(take),
+    retry: 1,
   });
 }
 
@@ -59,6 +94,12 @@ export function useFeatureAccess(featureCode: string) {
 export function useCreateCheckoutSession() {
   return useMutation({
     mutationFn: (payload: CreateCheckoutSessionRequest) => billingApi.createCheckoutSession(payload),
+  });
+}
+
+export function useStartOnboardingCheckout() {
+  return useMutation({
+    mutationFn: (payload: StartOnboardingCheckoutRequest) => billingApi.startOnboardingCheckout(payload),
   });
 }
 

@@ -71,6 +71,11 @@ export const customerApi = {
     }
   },
 
+  // NOTE: The backend's CustomerHandler already implements HandleAddAddressAsync/
+  // HandleUpdateAddressAsync/HandleDeleteAddressAsync/HandleSetPrimaryAddressAsync,
+  // but CustomersController never exposes routes for them (verified against ../ELYON/src) -
+  // calling these three methods will 404 until those routes are added on the backend.
+  // The UI intentionally does not call them yet (see CustomerDetailsPage.tsx).
   async addCustomerAddress(customerId: string, payload: Omit<CustomerAddressDto, 'id'>): Promise<CustomerDto> {
     const { data } = await api.post<ApiEnvelope<CustomerDto>>(`/customers/${customerId}/addresses`, payload);
     return unwrapEnvelope(data, 'Failed to add address');

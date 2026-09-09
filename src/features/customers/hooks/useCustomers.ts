@@ -1,15 +1,18 @@
 // features/customers/hooks/useCustomers.ts - VERSÃO ATUALIZADA
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { AxiosError } from 'axios';
 import { customerApi } from '../api/customers.api';
 import type {
-  CustomerDto,
-  CreateCustomerRequest,
   UpdateCustomerRequest,
   ListCustomersRequest,
-  AddCustomerAddressRequest,
   CustomerAddressDto
 } from '@/types/customer';
 import { toast } from '@/hooks/use-toast';
+
+interface ApiErrorPayload {
+  message?: string;
+  errors?: Record<string, string[]>;
+}
 
 const CUSTOMERS_QUERY_KEY = 'customers';
 
@@ -44,11 +47,11 @@ export function useCreateCustomer() {
         description: `Customer "${newCustomer.name}" created successfully`,
       });
     },
-    onError: (error: any) => {
-      const errorMessage = error.response?.data?.errors 
+    onError: (error: AxiosError<ApiErrorPayload>) => {
+      const errorMessage = error.response?.data?.errors
         ? Object.values(error.response.data.errors).flat().join(', ')
         : error.response?.data?.message || 'Failed to create customer';
-      
+
       toast({
         title: 'Error',
         description: errorMessage,
@@ -78,7 +81,7 @@ export function useUpdateCustomer() {
         description: `Customer "${updatedCustomer.name}" updated successfully`,
       });
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiErrorPayload>) => {
       toast({
         title: 'Error',
         description: error.response?.data?.message || 'Failed to update customer',
@@ -104,7 +107,7 @@ export function useDeleteCustomer() {
         description: 'Customer deleted successfully',
       });
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiErrorPayload>) => {
       toast({
         title: 'Error',
         description: error.response?.data?.message || 'Failed to delete customer',
@@ -129,7 +132,7 @@ export function useAddCustomerAddress() {
         description: 'Address added successfully',
       });
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiErrorPayload>) => {
       toast({
         title: 'Error',
         description: error.response?.data?.message || 'Failed to add address',
@@ -156,7 +159,7 @@ export function useUpdateCustomerAddress() {
         description: 'Address updated successfully',
       });
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiErrorPayload>) => {
       toast({
         title: 'Error',
         description: error.response?.data?.message || 'Failed to update address',
@@ -180,7 +183,7 @@ export function useDeleteCustomerAddress() {
         description: 'Address deleted successfully',
       });
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<ApiErrorPayload>) => {
       toast({
         title: 'Error',
         description: error.response?.data?.message || 'Failed to delete address',

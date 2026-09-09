@@ -1,10 +1,8 @@
-// features/auth/components/ForgotPasswordForm.tsx
 import * as React from 'react';
 import { useState } from 'react';
-import { 
-  Mail, 
-  Building2, 
-  AlertCircle, 
+import {
+  Mail,
+  AlertCircle,
   CheckCircle,
   ArrowLeft,
   Send
@@ -12,10 +10,12 @@ import {
 import { useNavigate } from '@tanstack/react-router';
 import { forgotPassword } from '../api/auth.api';
 import { useTranslation } from '@/hooks/useTranslation';
+import { extractApiErrorMessage } from '@/lib/api/error-utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { AuthBranding } from './AuthBranding';
 
 export function ForgotPasswordForm() {
   const navigate = useNavigate();
@@ -39,14 +39,11 @@ export function ForgotPasswordForm() {
     
     try {
       const language = localStorage.getItem('i18nextLng') || 'en';
-      console.log('Language:', language);
-      const result = await forgotPassword(email, language);
-      console.log('Forgot password response:', result);
+      await forgotPassword(email, language);
       setSuccess(true);
-      
-    } catch (err: any) {
-      console.error('Forgot password error:', err);
-      setError(err.response?.data?.message || t('auth.resetPasswordFailed'));
+
+    } catch (err) {
+      setError(extractApiErrorMessage(err, { fallbackMessage: t('auth.resetPasswordFailed') }));
     } finally {
       setIsLoading(false);
     }
@@ -170,16 +167,8 @@ export function ForgotPasswordForm() {
         <div className="bg-card/80 backdrop-blur-sm border border-border rounded-2xl shadow-2xl p-8 space-y-6">
           {/* Branding */}
           <div className="text-center space-y-4">
-            <div className="flex justify-center items-center gap-3">
-              <div className="h-12 w-12 bg-primary rounded-xl flex items-center justify-center">
-                <Building2 className="h-6 w-6 text-white" />
-              </div>
-              <div className="text-left">
-                <h1 className="text-2xl font-bold tracking-tight">ELYON</h1>
-                <p className="text-sm text-muted-foreground">AI Hotel Operation</p>
-              </div>
-            </div>
-            
+            <AuthBranding />
+
             <div>
               <h2 className="text-2xl font-semibold tracking-tight">
                 {t('auth.forgotPasswordTitle')}
@@ -257,7 +246,7 @@ export function ForgotPasswordForm() {
           {/* Footer */}
           <div className="pt-4 border-t border-border">
             <div className="text-xs text-muted-foreground text-center space-y-1">
-              <p>© {new Date().getFullYear()} BIS Corporation. All rights reserved.</p>
+              <p>&copy; {new Date().getFullYear()} BIS Corporation. All rights reserved.</p>
               <div className="flex justify-center gap-4">
                 <button className="hover:text-foreground transition-colors">
                   Privacy Policy

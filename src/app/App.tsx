@@ -1,14 +1,20 @@
-// app/App.tsx - VERSÃO ATUALIZADA (mantendo seu theme atual)
 import * as React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
+import { Toaster } from 'sonner';
+import { BillingAccessProvider } from '@/components/providers/BillingAccessProvider';
+import { ConfirmationDialogProvider } from '@/components/providers/ConfirmationDialogProvider';
+import { PermissionErrorProvider } from '@/components/providers/PermissionErrorProvider';
 import { AuthProvider } from '@/features/auth/components/AuthProvider';
 import { router } from './router';
-import { DebugPermissions } from '@/components/DebugPermissions';
-import { Toaster } from 'sonner';
-import { PermissionErrorProvider } from '@/components/providers/PermissionErrorProvider';
-import { ConfirmationDialogProvider } from '@/components/providers/ConfirmationDialogProvider';
-import { BillingAccessProvider } from '@/components/providers/BillingAccessProvider';
+
+const DebugPermissions = import.meta.env.DEV
+  ? React.lazy(() =>
+      import('@/components/DebugPermissions').then((module) => ({
+        default: module.DebugPermissions,
+      }))
+    )
+  : null;
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -28,19 +34,15 @@ export function App() {
         <PermissionErrorProvider>
           <ConfirmationDialogProvider>
             <BillingAccessProvider>
-              {/* Componentes de debug DEVEM ficar DENTRO do AuthProvider */}
-              <DebugPermissions />
+              {DebugPermissions ? (
+                <React.Suspense fallback={null}>
+                  <DebugPermissions />
+                </React.Suspense>
+              ) : null}
 
-              {/* just one RouterProvider */}
               <RouterProvider router={router} />
 
-              {/* Toaster for notifications */}
-              <Toaster
-                position="top-right"
-                richColors
-                closeButton
-                duration={3000}
-              />
+              <Toaster position="top-right" richColors closeButton duration={3000} />
             </BillingAccessProvider>
           </ConfirmationDialogProvider>
         </PermissionErrorProvider>

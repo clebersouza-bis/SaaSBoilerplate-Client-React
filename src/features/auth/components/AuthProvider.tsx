@@ -1,29 +1,11 @@
-// features/auth/components/AuthProvider.tsx - VERSÃO OTIMIZADA
 import * as React from 'react';
-import { createContext, useContext, useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ThemeProvider } from 'next-themes';
 import { useAuthStore } from '../stores/auth.store';
-import { validateToken, switchTenant as apiSwitchTenant } from '../api/auth.api';
+import { validateToken } from '../api/auth.api';
 import { SessionExpiredModal } from './SessionExpiredModal';
-
-interface AuthContextType {
-  isInitializing: boolean;
-  isValidating: boolean;
-  switchTenant: (tenantId: string) => Promise<void>;
-  validateSession: (force?: boolean) => Promise<boolean>;
-  lastValidation: React.MutableRefObject<number>; // ← Expoe para outros componentes
-}
-
-export const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
-  }
-  return context;
-}
+import { AuthContext } from './auth-context';
 
 interface AuthProviderProps {
   children: React.ReactNode;
@@ -33,64 +15,65 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const {
     token,
     isAuthenticated,
-    login,
     logout,
     setLoading,
-    setToken,
-    loadTenantAccesses, // ← Importar esta função
+    loadTenantAccesses,
+    refreshToken,
+    switchTenant,
+    clearAuth,
   } = useAuthStore();
-  
+
   const queryClient = useQueryClient();
   const [isInitializing, setIsInitializing] = useState(true);
   const [isValidating, setIsValidating] = useState(false);
   const [showSessionExpired, setShowSessionExpired] = useState(false);
-  
-  // Cache aprimorado
+
+  const initializationStarted = useRef(false);
   const lastValidationTime = useRef<number>(0);
   const validationInProgress = useRef<boolean>(false);
-  const VALIDATION_CACHE_MS = 30000; // 30 segundos (aumentado)
+  const lastValidationResult = useRef<boolean>(true);
+  const VALIDATION_CACHE_MS = 30000;
 
-  // Função de validação com lock para evitar concorrência
+  // Validation with a lock so concurrent callers share one in-flight check instead
+  // of each firing their own request; waiters resolve with the actual outcome.
   const validateSession = React.useCallback(async (force = false): Promise<boolean> => {
     if (!token) return false;
-    
+
     const now = Date.now();
-    
-    // Já está validando? Retorna promessa em andamento
+
     if (validationInProgress.current) {
-      console.log('[Auth] Validation already in progress, waiting...');
       return new Promise((resolve) => {
         const checkInterval = setInterval(() => {
           if (!validationInProgress.current) {
             clearInterval(checkInterval);
-            resolve(true); // Assume válido se outra validação terminou
+            resolve(lastValidationResult.current);
           }
         }, 100);
       });
     }
-    
-    // Usar cache se recente (a menos que force)
+
     if (!force && now - lastValidationTime.current < VALIDATION_CACHE_MS) {
-      console.log('[Auth] Using cached validation');
-      return true;
+      return lastValidationResult.current;
     }
-    
+
     validationInProgress.current = true;
     setIsValidating(true);
-    
+
     try {
       const isValid = await validateToken();
       lastValidationTime.current = now;
-      
+      lastValidationResult.current = isValid;
+
       if (!isValid) {
         await logout();
         setShowSessionExpired(true);
         return false;
       }
-      
+
       return true;
     } catch (error) {
       console.error('[Auth] Validation error:', error);
+      lastValidationResult.current = false;
       return false;
     } finally {
       validationInProgress.current = false;
@@ -98,28 +81,32 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [token, logout]);
 
-   useEffect(() => {
+  useEffect(() => {
     async function initializeAuth() {
-      if (!token) {
-        setIsInitializing(false);
+      if (initializationStarted.current) {
         return;
       }
 
+      initializationStarted.current = true;
       setLoading(true);
       try {
-        // await validateSession(true); // Força validação inicial
-        
-        if (/* condição para carregar tenants */ true) {
+        const hasSession = await refreshToken();
+
+        if (!hasSession) {
+          clearAuth();
+          return;
+        }
+
+        lastValidationTime.current = Date.now();
+
         try {
           await loadTenantAccesses();
         } catch (tenantError) {
           console.warn('Failed to load tenant accesses:', tenantError);
         }
-      }
-        
       } catch (error) {
         console.error('Auth initialization error:', error);
-        await logout();
+        clearAuth();
       } finally {
         setLoading(false);
         setIsInitializing(false);
@@ -127,30 +114,36 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     initializeAuth();
-  }, [token]);
+  }, [clearAuth, loadTenantAccesses, refreshToken, setLoading]);
 
-  // Periodic token validation - APENAS SE NECESSÁRIO
+  // Periodic token validation
   useEffect(() => {
     if (!isAuthenticated) return;
 
     const interval = setInterval(async () => {
-      // Só valida se passou mais de 30 segundos desde a última
       if (Date.now() - lastValidationTime.current > VALIDATION_CACHE_MS) {
         await validateSession();
       }
-    }, 5 * 60 * 1000); // 5 minutos
+    }, 5 * 60 * 1000);
 
     return () => clearInterval(interval);
-  }, [isAuthenticated]);
+  }, [isAuthenticated, validateSession]);
 
-  // Handle tenant switching (mantém igual)
   const handleSwitchTenant = async (tenantId: string) => {
     setIsValidating(true);
     try {
-      const result = await apiSwitchTenant(tenantId);
-      setToken(result.token);
+      const success = await switchTenant(tenantId);
+      if (!success) {
+        throw new Error('Failed to switch tenant');
+      }
+
+      try {
+        await loadTenantAccesses();
+      } catch (tenantError) {
+        console.warn('Failed to reload tenant accesses:', tenantError);
+      }
+
       queryClient.clear();
-      window.location.reload();
     } catch (error) {
       console.error('Failed to switch tenant:', error);
       throw error;
@@ -170,11 +163,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   return (
     <AuthContext.Provider
       value={{
-        isInitializing: false,
+        isInitializing,
         isValidating,
         switchTenant: handleSwitchTenant,
         validateSession,
-        lastValidation: lastValidationTime, // ← Exporta para outros componentes verificarem
+        lastValidation: lastValidationTime,
       }}
     >
       <ThemeProvider

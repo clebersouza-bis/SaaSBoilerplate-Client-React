@@ -26,7 +26,6 @@ export interface LoginRequest {
 }
 
 export interface LoginResponse {
-  userId: string;
   token: string;
   expiresAt: string;
   issuedAt: string;
@@ -39,20 +38,34 @@ export interface LoginResponse {
   };
 }
 
+export interface AuthenticatedSessionResponse extends LoginResponse {
+  userId: string;
+}
+
 export interface RegisterUserRequest {
   email: string;
   password: string;
   name?: string;
   company: string;
   language?: string;
+  selectedPlanCode?: string;
+  billingCycle?: string;
+  quantity: number;
+  discount?: number;
 }
 
+// Matches the backend's ApiResponse<Result> envelope for POST /auth/register.
+// The inner `data` is a plain Result (success/errorCode/message/statusCode) -
+// the backend does not return userId/email/createdAt on registration.
 export interface RegisterUserResponse {
-  userId: string;
-  email: string;
-  name?: string;
-  message: string;
-  createdAt: string;
+  success: boolean;
+  data: {
+    success: boolean;
+    errorCode?: string | null;
+    message?: string | null;
+    statusCode?: number | null;
+  };
+  errors?: string[] | null;
 }
 
 export interface ForgotPasswordRequest {
@@ -64,13 +77,13 @@ export interface ResetPasswordRequest {
   newPassword: string;
 }
 
-export interface RefreshTokenResponse extends LoginResponse {}
+export type RefreshTokenResponse = AuthenticatedSessionResponse;
 
 export interface SwitchTenantRequest {
   tenantId: string;
 }
 
-export interface SwitchTenantResponse extends LoginResponse {}
+export type SwitchTenantResponse = AuthenticatedSessionResponse;
 
 export interface ValidateTokenResponse {
   isValid: boolean;

@@ -8,13 +8,24 @@ export function BillingAccessProvider({ children }: { children: React.ReactNode 
     error?: {
       code?: string;
       message?: string;
+      severity?: 'warning' | 'blocking';
       subscriptionStatus?: string;
       gracePeriodEndsUtc?: string;
     };
   }>({ show: false });
 
   useEffect(() => {
+    const isBillingRemediationRoute = () =>
+      window.location.pathname.startsWith('/settings/billing') ||
+      (window.location.pathname.startsWith('/settings') &&
+        new URLSearchParams(window.location.search).get('tab') === 'billing');
+
     const handleBillingAccessBlocked = (event: CustomEvent<BillingAccessBlockedEvent>) => {
+      if (isBillingRemediationRoute()) {
+        setBillingBlock({ show: false });
+        return;
+      }
+
       const { detail } = event;
 
       setBillingBlock((current) => {
@@ -31,6 +42,7 @@ export function BillingAccessProvider({ children }: { children: React.ReactNode 
           error: {
             code: detail.code,
             message: detail.message,
+            severity: detail.severity,
             subscriptionStatus: detail.subscriptionStatus,
             gracePeriodEndsUtc: detail.gracePeriodEndsUtc,
           },
@@ -38,10 +50,18 @@ export function BillingAccessProvider({ children }: { children: React.ReactNode 
       });
     };
 
+    const handleRouteChange = () => {
+      if (isBillingRemediationRoute()) {
+        setBillingBlock({ show: false });
+      }
+    };
+
     window.addEventListener('billingAccessBlocked', handleBillingAccessBlocked as EventListener);
+    window.addEventListener('popstate', handleRouteChange);
 
     return () => {
       window.removeEventListener('billingAccessBlocked', handleBillingAccessBlocked as EventListener);
+      window.removeEventListener('popstate', handleRouteChange);
     };
   }, []);
 

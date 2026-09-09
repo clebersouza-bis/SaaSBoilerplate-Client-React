@@ -24,6 +24,7 @@ interface ConfirmationDialogContextValue {
 
 const ConfirmationDialogContext = React.createContext<ConfirmationDialogContextValue | undefined>(undefined);
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook is tightly coupled to this provider's context; splitting adds an extra file for no readability gain
 export function useConfirmationDialog() {
   const context = React.useContext(ConfirmationDialogContext);
   if (!context) {

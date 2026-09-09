@@ -130,7 +130,21 @@
     "goHome": "Go Home",
     "errorSaving": "Error saving changes. Please try again.",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "goBack": "Go Back",
+    "errorUpdating": "Error updating data",
+    "errorLoadingData": "Error loading data",
+    "appName": "ELYON",
+    "appTagline": "AI Hotel Operation",
+    "comingSoon": "Coming soon",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you're looking for doesn't exist or has been moved.",
+    "backToHome": "Back to Home",
+    "closeMenu": "Close menu",
+    "openMenu": "Open menu",
+    "notifications": "Notifications",
+    "appVersionFooter": "v{{version}} • {{name}}",
+    "copyrightFooter": "© {{year}} BIS Corp"
   },
   "auth": {
     "signIn": "Sign In",
@@ -303,7 +317,15 @@
     "welcomeBack": "Welcome back!",
     "accountFound": "Account found",
     "existingAccountMessage": "An account associated with this email already exists.",
-    "proceedToLogin": "Click here to proceed to login"
+    "proceedToLogin": "Click here to proceed to login",
+    "passwordPlaceholder": "Enter your password",
+    "passwordSpecialChar": "Password must contain at least one special character",
+    "inviteInvalidDescription": "We couldn't validate this invitation. Please verify the link or request a new invitation.",
+    "noInvitationToken": "No invitation token was provided",
+    "role": "Role",
+    "accessDenied": "Access Denied",
+    "requiredPermissions": "Required permissions",
+    "accessDeniedDescription": "You don't have permission to access this resource."
   },
   "navigation": {
     "dashboard": "Dashboard",
@@ -314,20 +336,31 @@
     "admin": "Admin Panel"
   },
   "tenant": {
-    "switchTenant": "Switch Tenant",
-    "currentTenant": "Current Tenant",
-    "availableTenants": "Available Tenants",
+    "switchTenant": "Switch Company",
+    "currentTenant": "Current Company",
+    "availableTenants": "Available Companies",
     "confirmSwitch": "Switch to {{tenant}}?",
     "confirmSwitchDescription": "You'll be redirected to the dashboard with the new tenant context.",
     "switching": "Switching...",
-    "tenantSwitched": "Tenant switched successfully",
-    "noTenant": "No tenant",
-    "searchTenant": "Search tenant...",
-    "noTenantFound": "No tenant found.",
-    "selectTenant": "Select a tenant",
-    "tenants": "{{count}} tenant{{s}}",
+    "tenantSwitched": "Company switched successfully",
+    "noTenant": "No company",
+    "searchTenant": "Search company...",
+    "noTenantFound": "No company found.",
+    "selectTenant": "Select a company",
+    "tenants": "{{count}} company{{s}}",
     "default": "Default",
-    "permissions": "{{count}} perms"
+    "permissions": "{{count}} perms",
+    "current": "Current",
+    "currentCompany": "Current company",
+    "enterCompany": "Enter company",
+    "setAsDefault": "Set as default",
+    "switchCompanyDescription": "Switch between the companies you can access.",
+    "switchErrorTitle": "Unable to switch company",
+    "switchErrorDescription": "We could not switch your company right now. Please try again.",
+    "defaultSetTitle": "Default company updated",
+    "defaultSetDescription": "Your default company for future logins was updated.",
+    "defaultSetErrorTitle": "Unable to update default company",
+    "defaultSetErrorDescription": "We could not update your default company right now. Please try again."
   },
   "customer": {
     "title": "Customers",
@@ -378,7 +411,9 @@
       "noResults": "No results found",
       "clearFilters": "Clear filters",
       "status": "Status",
-      "pageOf": "Page {{current}} of {{total}}"
+      "pageOf": "Page {{current}} of {{total}}",
+      "delete": "Delete",
+      "showingItems": "Showing {{start}}-{{end}} of {{total}} items"
     },
     "manageCustomers": "Manage your customers and their information.",
     "basicInfo": "Basic Information",
@@ -389,7 +424,6 @@
     "e.g., Home, Office, Warehouse": "e.g., Home, Office, Warehouse",
     "addressLine1": "Address Line 1",
     "addressLine2": "Address Line 2",
-    "apt, suite, building": "Apt, suite, building, etc.",
     "postalCode": "Postal Code",
     "primary": "Primary",
     "contactName": "Contact Name",
@@ -417,7 +451,18 @@
     "createOrder": "Create Order",
     "createInvoice": "Create Invoice",
     "exportData": "Export Data",
-    "deleteSuccessDescription": "Customer has been deleted successfully."
+    "deleteSuccessDescription": "Customer has been deleted successfully.",
+    "details": "Customer details",
+    "noEmail": "No email",
+    "noPhone": "No phone",
+    "active": "Active",
+    "inactive": "Inactive",
+    "saveChanges": "Save Changes",
+    "notFoundTitle": "Customer not found",
+    "notFoundDescription": "The customer you're looking for doesn't exist or was removed.",
+    "backToCustomers": "Back to Customers",
+    "addressLabelPlaceholder": "e.g., Home, Office, Warehouse",
+    "addressLine2Placeholder": "Apt, suite, building, etc."
   },
   "address": {
     "noLabel": "No Label",
@@ -439,7 +484,8 @@
     "deleteSuccess": "Address deleted",
     "deleteSuccessDescription": "Address has been deleted successfully.",
     "setPrimarySuccess": "Primary address updated",
-    "setPrimarySuccessDescription": "Primary address has been updated successfully."
+    "setPrimarySuccessDescription": "Primary address has been updated successfully.",
+    "noAddress": "No address"
   },
   "dashboard": {
     "welcome": "Welcome back",
@@ -448,7 +494,13 @@
     "totalRevenue": "Total Revenue",
     "activeUsers": "Active Users",
     "conversionRate": "Conversion Rate",
-    "activeTenants": "Active Tenants"
+    "activeTenants": "Active Companies",
+    "title": "Dashboard",
+    "subtitle": "Overview of your operations",
+    "comingSoon": "Coming soon",
+    "revenueOverview": "Revenue overview",
+    "chartNotAvailable": "Chart data not available yet",
+    "noActivityYet": "No recent activity yet"
   },
   "errors": {
     "required": "This field is required",
@@ -460,7 +512,8 @@
     "insufficientPermissions": "You don't have sufficient permissions",
     "forbiddenAction": "Cannot {{action}} {{resource}}",
     "cannotPerformAction": "You cannot {{action}} this {{resource}}",
-    "contactAdminForAccess": "Contact your administrator to request access"
+    "contactAdminForAccess": "Contact your administrator to request access",
+    "requiresPermission": "This action requires additional permission."
   },
   "permission": {
     "howToGetAccess": "How to get access?",
@@ -471,7 +524,9 @@
     "contactAdmin": "Contact Admin",
     "requestSubmitted": "Access request submitted successfully",
     "request": "Request",
-    "admin": "Admin"
+    "admin": "Admin",
+    "detailsCopied": "Details copied to clipboard",
+    "roleManagementAccessRequest": "Request access via Role Management"
   },
   "form": {
     "required": "This field is required",
@@ -490,7 +545,7 @@
     "createCustomer": "Create New Customer",
     "updateDescription": "Update the customer information below.",
     "createDescription": "Fill in the details to create a new customer.",
-    "switchTenant": "Switch Tenant",
+    "switchTenant": "Switch Company",
     "cancel": "Cancel",
     "confirm": "Confirm Switch",
     "updatingCustomer": "Updating customer",
@@ -531,7 +586,7 @@
     "viewDetails": "View Details",
     "previous": "Previous",
     "next": "Next",
-    "pageInfo": "Page {{current}} of {{total}} • {{count}} total customers",
+    "pageInfo": "Page {{current}} of {{total}} ⬢ {{count}} total customers",
     "failedToLoad": "Failed to load customers",
     "retry": "Retry",
     "delete": "Delete",
@@ -539,7 +594,8 @@
     "pageOf": "Page {{current}} of {{total}}",
     "filtersAndSearch": "Filters & Search",
     "showingItems": "Showing {{start}}-{{end}} of {{total}} items",
-    "showingResultsFor": "Showing {count} results for \"{search}\""
+    "showingResultsFor": "Showing {count} results for \"{search}\"",
+    "customers": "Customers"
   },
   "settings": {
     "title": "Settings",
@@ -550,7 +606,7 @@
     "users": "Users",
     "usersDescription": "Manage system users and access",
     "roles": "Roles",
-    "rolesDescription": "Define and manage user roles",
+    "rolesDescription": "Roles Description",
     "permissions": "Permissions",
     "permissionsDescription": "Configure system permissions",
     "system": "System",
@@ -721,7 +777,6 @@
     "theme": "Theme",
     "light": "Light",
     "dark": "Dark",
-    "system": "System",
     "selectTheme": "Select theme",
     "noRole": "No role",
     "editUserDescription": "Edit user information",
@@ -741,7 +796,6 @@
     "roleStatus": "Role Status",
     "noPermissionsAvailable": "No permissions available",
     "noRolesAvailable": "No roles available",
-    "rolesDescription": "Roles Description",
     "allPermissionsSelected": "All permissions selected",
     "allPermissionsDeselected": "All permissions deselected",
     "allGroupsCollapsed": "All groups collapsed",
@@ -807,7 +861,19 @@
     "emailRequired": "The email address is required",
     "roleRequired": "At least one role is required",
     "invalidEmail": "The email address is not valid",
-    "emailEditableForInvite": "Email can only be edited for pending invites"
+    "emailEditableForInvite": "Email can only be edited for pending invites",
+    "createdAt": "Created at",
+    "email": "Email",
+    "phone": "Phone",
+    "recentActivity": "Recent activity",
+    "roleNamePlaceholder": "e.g., Administrator",
+    "rolesManagementDescription": "Manage roles and their permissions",
+    "userDeleted": "User deleted",
+    "userStatusChangedDescription": "The user status was updated successfully.",
+    "noPermissionToViewRoles": "You do not have permission to view roles.",
+    "emailPlaceholder": "user@example.com",
+    "password": "Password",
+    "systemNotImplemented": "System settings are not implemented yet."
   },
   "stats": {
     "totalCustomers": "Total Customers",
@@ -852,6 +918,125 @@
     "gracePeriodEnds": "Grace period ends on {{date}}.",
     "goToBilling": "Go to billing"
   },
+  "billingPage": {
+    "loading": "Loading billing data...",
+    "processing": "Processing...",
+    "na": "N/A",
+    "tryAgainLater": "Please try again later.",
+    "relativeToday": "Today",
+    "relativeInDays": "In {{count}} day",
+    "relativeDaysAgo": "{{count}} day ago",
+    "overview": {
+      "title": "Billing overview"
+    },
+    "partialData": {
+      "title": "Some billing information is unavailable",
+      "description": "We could not load every billing detail right now. Core status and available actions are still shown below."
+    },
+    "paymentRequired": {
+      "title": "Payment details required",
+      "description": "Billing needs attention before all subscription details can be loaded."
+    },
+    "statusMessages": {
+      "active": "Your subscription is active and operational access is enabled.",
+      "attention": "Your billing state needs attention, but some subscription data is still available.",
+      "blocked": "Operational access is blocked until billing is resolved.",
+      "trialExpired": "Your trial has expired and billing action is now required to continue using the platform.",
+      "trialing": "Your trial is active. You can continue using the platform while completing billing."
+    },
+    "health": {
+      "title": "Billing health",
+      "commercialActionRequired": "Commercial action required",
+      "activeDescription": "Billing is healthy and no immediate action is required.",
+      "pendingDescription": "There is a pending billing step or lifecycle change to review.",
+      "trialExpiredDescription": "The trial period ended and checkout should be completed to restore or preserve access."
+    },
+    "summary": {
+      "plan": "Plan",
+      "billingSuffix": "{{cycle}} billing",
+      "accessState": "Access state",
+      "quantityValue": "{{count}} unit",
+      "currentPeriodEnd": "Current period end",
+      "noActiveCycle": "No active billing cycle available.",
+      "gracePeriod": "Grace period",
+      "noGracePeriod": "No grace period currently applied."
+    },
+    "cycles": {
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "access": {
+      "enabled": "Enabled",
+      "blocked": "Blocked",
+      "pendingCheckout": "Pending checkout",
+      "trialExpired": "Trial expired"
+    },
+    "trialExpired": {
+      "title": "Trial expired",
+      "statusLabel": "billing action required",
+      "descriptionPrefix": "Your workspace is currently in",
+      "descriptionSuffix": "Complete checkout to continue with full operational access."
+    },
+    "controls": {
+      "title": "Billing controls",
+      "lifecycle": "Lifecycle actions",
+      "checkoutReadiness": "Checkout readiness",
+      "ownerEmail": "Owner email",
+      "recommendedMotion": "Recommended next step",
+      "completeCheckout": "Complete checkout",
+      "noCheckoutPrompt": "No checkout action required",
+      "stripeAttachment": "Stripe attachment",
+      "localProfileExists": "Local billing profile available",
+      "pending": "Pending"
+    },
+    "actions": {
+      "cancel": "Cancel subscription",
+      "pause": "Pause subscription",
+      "resume": "Resume subscription",
+      "unpause": "Unpause subscription",
+      "reactivate": "Reactivate subscription"
+    },
+    "dialog": {
+      "cancel": "This will cancel the subscription and may affect billing access at the end of the current period.",
+      "pause": "This will pause the subscription lifecycle until it is resumed.",
+      "resume": "This will resume the paused subscription lifecycle.",
+      "unpause": "This will remove the paused state and continue the subscription lifecycle.",
+      "reactivate": "This will try to reactivate the subscription. If payment is required, checkout may open."
+    },
+    "checkout": {
+      "completeSetupTitle": "Complete billing setup",
+      "completeSetupDescription": "Your workspace is active, but billing setup still needs to be completed.",
+      "completeButton": "Complete setup",
+      "activatePaidTitle": "Activate paid billing",
+      "activatePaidDescription": "You can start checkout now to convert this workspace from trial to a paid subscription.",
+      "goButton": "Go to checkout",
+      "unableToStart": "Unable to start checkout"
+    },
+    "emailConfirmation": {
+      "title": "Email confirmation required",
+      "confirmBeforeCheckout": "Confirm your email before starting checkout.",
+      "ownerMustConfirm": "The subscription owner must confirm email before checkout can start: {{email}}",
+      "protectiveDescription": "For security, billing checkout is only available after your email is confirmed.",
+      "ownerProtectiveDescription": "For security, the subscription owner must confirm email before checkout can start: {{email}}",
+      "sentTitle": "Verification email sent",
+      "checkInbox": "Check your inbox for the verification email.",
+      "unableToResend": "Unable to resend verification email"
+    },
+    "history": {
+      "title": "Billing history",
+      "description": "Recent invoices, billing records, and platform billing events for this workspace.",
+      "records": "{{count}} record",
+      "loading": "Loading billing history...",
+      "empty": "No billing history available yet.",
+      "pendingAmount": "Pending",
+      "columns": {
+        "bill": "Bill",
+        "source": "Source",
+        "date": "Date",
+        "amount": "Amount"
+      }
+    }
+  },
   "subscription": {
     "tagline": "AI-Powered Hotel Operations",
     "title": "Transform Your Hotel Operations with AI",
@@ -872,7 +1057,9 @@
     "yourPrice": "Your Price",
     "perMonth": "/month",
     "minimumRequired": "Minimum monthly required: {{amount}}",
+    "minimumApplied": "Minimum applied",
     "setup": "Setup",
+    "setupNeedsEvaluation": "Requires setup evaluation",
     "free": "FREE",
     "minimum": "Minimum",
     "selected": "Selected",
@@ -885,8 +1072,15 @@
     "basePrice": "Base price",
     "discount": "Discount ({{percent}}%)",
     "monthlyTotal": "Monthly Total",
+    "billedMonthly": "Billed monthly",
     "setupFee": "Setup fee",
+    "estimatedTotal": "Estimated total",
     "firstYearTotal": "First year total",
+    "annualBilledDisclaimer": "Annual plans are billed upfront for the full annual amount.",
+    "annualSavingsHighlight": "Annual savings",
+    "regularAnnualPrice": "Regular annual price",
+    "offDescription": "off",
+    "pmsIntegrationRequired": "PMS integration required",
     "registerNow": "Register Now",
     "talkToSales": "Talk to Sales",
     "contactSales": "Contact Sales",
@@ -969,6 +1163,14 @@
     "faq4": {
       "title": "Do you offer training and support?",
       "content": "Yes, all plans include onboarding support. Enterprise plans include dedicated account management and 24/7 priority support."
-    }
+    },
+    "summary": "Price Summary",
+    "firstYear": "First year total",
+    "termsOfService": "Terms of Service",
+    "saveAmountPerYear": "Save {{amount}}/year",
+    "phoneNumberPlaceholder": "+1 555 000 1234",
+    "promoCodePlaceholder": "PROMO2024",
+    "contactPhone": "+1 (888) 555-0123",
+    "contactEmail": "sales@elyon.com"
   }
 }

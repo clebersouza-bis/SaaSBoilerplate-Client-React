@@ -1,6 +1,7 @@
 import { AxiosError } from 'axios';
+import type { TranslationVariables } from '@/hooks/useTranslation';
 
-type TranslateFn = (key: string, variables?: any) => string;
+type TranslateFn = (key: string, variables?: TranslationVariables) => string;
 
 interface ErrorMessageOptions {
   t?: TranslateFn;

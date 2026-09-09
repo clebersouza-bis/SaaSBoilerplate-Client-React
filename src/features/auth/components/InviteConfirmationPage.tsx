@@ -1,37 +1,30 @@
-// features/auth/components/InviteConfirmationPage.tsx - VERSÃO REFINADA
 import * as React from 'react';
 import { useState, useEffect, useRef } from 'react';
+import axios from 'axios';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { 
-  CheckCircle, 
-  Shield, 
-  Mail, 
-  UserPlus, 
-  ArrowRight, 
-  Lock, 
+import {
+  CheckCircle,
+  Mail,
+  ArrowRight,
   KeyRound,
-  Building2,
   AlertCircle,
   RefreshCw,
   AlertTriangle,
   LogIn,
-  LucideBuilding,
-  LucideBuilding2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/useTranslation';
 import { toast } from 'sonner';
 import api from '@/lib/api/client';
+import { extractApiErrorMessage } from '@/lib/api/error-utils';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Skeleton } from '@/components/ui/skeleton';
 import { PasswordInput } from '@/components/ui/password-input';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { AuthBranding } from './AuthBranding';
 
 type InviteStatus = 'loading' | 'valid' | 'invalid' | 'expired' | 'existing-user' | 'error';
 
@@ -61,19 +54,16 @@ export function InviteConfirmationPage() {
   const [inviteData, setInviteData] = useState<InviteData | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
-  // Estados para senha
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [passwordError, setPasswordError] = useState('');
   const [showPasswordRequirements, setShowPasswordRequirements] = useState(false);
-  
+
   const { t } = useTranslation();
-  
-  // Ref para controlar se a verificação já foi feita
+
+  // Guards against re-running invite validation on re-render.
   const hasVerified = useRef(false);
 
   useEffect(() => {
-    // Se já verificamos, não faz nada
     if (hasVerified.current) {
       return;
     }
@@ -87,8 +77,6 @@ export function InviteConfirmationPage() {
       }
 
       try {
-        console.log('Validating invite with token:', token);
-
         const pendingRequest =
           validateInviteInFlight.get(token) ||
           api.post<ValidateInviteResponse>('/auth/validate-invite',
@@ -102,48 +90,35 @@ export function InviteConfirmationPage() {
         validateInviteInFlight.set(token, pendingRequest);
 
         const responseData = await pendingRequest;
-        
-        console.log('Validation response:', responseData);
-        
+
         const { isValidToken, isTokenExpired, isNewUser, companyName } = responseData;
-        
-        // Token inválido
+
         if (!isValidToken) {
           setStatus('invalid');
           setMessage(t('auth.inviteInvalid'));
-        }
-        // Token expirado
-        else if (isTokenExpired) {
+        } else if (isTokenExpired) {
           setStatus('expired');
           setMessage(t('auth.inviteExpiredDescription'));
-        }
-        // Usuário existente (já tem conta)
-        else if (!isNewUser) {
+        } else if (!isNewUser) {
           setStatus('existing-user');
           setInviteData({ companyName });
-        }
-        // Novo usuário - precisa criar senha
-        else {
+        } else {
           setStatus('valid');
-          setInviteData({ 
-            companyName,
-
-          });
+          setInviteData({ companyName });
         }
-        
-      } catch (error: any) {
-        console.error('Validation error:', error);
-        
-        // Tratamento de erros baseado no status HTTP
-        if (error.response?.status === 400) {
+
+      } catch (error) {
+        const httpStatus = axios.isAxiosError(error) ? error.response?.status : undefined;
+
+        if (httpStatus === 400) {
           setStatus('invalid');
           setMessage(t('auth.inviteInvalid'));
-        } else if (error.response?.status === 410) {
+        } else if (httpStatus === 410) {
           setStatus('expired');
           setMessage(t('auth.inviteExpiredDescription'));
         } else {
           setStatus('error');
-          setMessage(error.response?.data?.message || t('common.somethingWentWrong'));
+          setMessage(extractApiErrorMessage(error, { fallbackMessage: t('common.somethingWentWrong') }));
         }
       } finally {
         hasVerified.current = true;
@@ -154,7 +129,7 @@ export function InviteConfirmationPage() {
     };
 
     validateInvite();
-  }, [token]);
+  }, [token, t]);
 
   const validatePassword = () => {
     const errors: string[] = [];
@@ -180,11 +155,11 @@ export function InviteConfirmationPage() {
     }
     
     if (errors.length > 0) {
-      setPasswordError(errors.join('. '));
+      setMessage(errors.join('. '));
       return false;
     }
-    
-    setPasswordError('');
+
+    setMessage('');
     return true;
   };
 
@@ -237,34 +212,27 @@ export function InviteConfirmationPage() {
         password,
         confirmPassword
       };
-      
-      console.log('Accepting invitation with password:', payload);
-      
-      // Endpoint POST invite-accept
+
       await api.post('/auth/invite-accept', payload, {
         skipAuth: true,
         skipErrorToast: true
       });
-      
-      // Sucesso - redireciona para login
-      console.log('Caiu aqui sucesso...deveria mostrar toast')
+
       toast.success(t('auth.accountCreated'), {
         description: t('auth.redirectingToLogin')
       });
-      
+
       setTimeout(() => {
         navigate({ to: '/login' });
       }, 4000);
-      
-    } catch (error: any) {
-      console.error('Accept error:', error);
-      
-      if (error.response?.status === 400) {
-        setMessage(error.response.data?.errors?.[0] || error.response.data?.message || t('auth.inviteInvalid'));
-      } else if (error.response?.status === 410) {
+
+    } catch (error) {
+      const httpStatus = axios.isAxiosError(error) ? error.response?.status : undefined;
+
+      if (httpStatus === 410) {
         setMessage(t('auth.inviteExpired'));
       } else {
-        setMessage(error.response?.data?.message || t('common.somethingWentWrong'));
+        setMessage(extractApiErrorMessage(error, { fallbackMessage: t('auth.inviteInvalid') }));
       }
     } finally {
       setIsSubmitting(false);
@@ -304,14 +272,12 @@ export function InviteConfirmationPage() {
         );
 
       case 'valid':
-          console.log('Renderizando valid com inviteData:', inviteData);
-
         return (
           <div className="space-y-6">
             {/* Welcome Message */}
             <div className="text-center space-y-2">
               <h3 className="text-xl font-semibold">
-                {t('auth.welcomeTo')} {inviteData?.companyName || 'erro'}
+                {t('auth.welcomeTo')} {inviteData?.companyName || ''}
               </h3>
               <p className="text-muted-foreground">
                 {t('auth.setupPasswordToContinue')}
@@ -599,15 +565,7 @@ export function InviteConfirmationPage() {
 
         {/* Logo/Branding */}
         <div className="flex justify-center mb-8">
-          <div className="flex items-center gap-3">
-            <div className="h-12 w-12 bg-primary rounded-xl flex items-center justify-center">
-              <Building2 className="h-6 w-6 text-white" />
-            </div>
-            <div className="text-left">
-              <h1 className="text-2xl font-bold tracking-tight">ELYON</h1>
-              <p className="text-sm text-muted-foreground">AI Hotel Operation</p>
-            </div>
-          </div>
+          <AuthBranding />
         </div>
 
         {/* Main Card */}

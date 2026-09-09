@@ -11,6 +11,12 @@ node_modules
 dist
 dist-ssr
 *.local
+*.tsbuildinfo
+
+# Environment variables (never commit real secrets/URLs, only .env.example)
+.env
+.env.*
+!.env.example
 
 # Editor directories and files
 .vscode/*

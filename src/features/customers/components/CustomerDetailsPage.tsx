@@ -1,32 +1,28 @@
 // features/customers/components/CustomerDetailsPage.tsx
 import * as React from 'react';
-import { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from '@tanstack/react-router';
-import { 
-  ArrowLeft, 
-  Edit, 
-  Trash2, 
-  User, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Home, 
+import { useState } from 'react';
+import { useParams, useNavigate } from '@tanstack/react-router';
+import {
+  ArrowLeft,
+  Edit,
+  Trash2,
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  Home,
   Building2,
   Globe,
   Calendar,
   FileText,
   ShoppingCart,
   CreditCard,
-  CheckCircle,
-  XCircle,
   MoreVertical,
-  Plus,
-  Star
+  Star,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -43,7 +39,6 @@ import { usePermissions } from '@/features/auth/hooks/usePermissions';
 import { useConfirmationDialog } from '@/components/providers/ConfirmationDialogProvider';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/lib/utils';
-import type { CustomerAddressDto } from '@/types/customer';
 import { CustomerDialog } from './CustomerDialog';
 import { toast } from '@/hooks/use-toast';
 
@@ -58,13 +53,10 @@ export function CustomerDetailsPage() {
   const deleteMutation = useDeleteCustomer();
   
   const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [selectedAddress, setSelectedAddress] = useState<CustomerAddressDto | null>(null);
 
   // Verifica permissões
   const canEditCustomer = hasPermission('customers.update');
   const canDeleteCustomer = hasPermission('customers.delete');
-  const canEditAddress = hasPermission('customers.addresses.update');
-  const canDeleteAddress = hasPermission('customers.addresses.delete');
 
   const handleDeleteCustomer = async () => {
     if (!customer || !canDeleteCustomer) return;
@@ -90,50 +82,10 @@ export function CustomerDetailsPage() {
     }
   };
 
-  const handleDeleteAddress = async (addressId: string) => {
-    if (!canDeleteAddress) {
-      toast({
-        title: t('errors.accessDenied'),
-        description: t('errors.requiresPermission', { permission: 'customers.addresses.delete' }),
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    const confirmed = await confirm({
-      title: t('common.confirm'),
-      description: t('address.deleteConfirm'),
-      confirmText: t('common.delete'),
-      cancelText: t('common.cancel'),
-    });
-
-    if (!confirmed) return;
-
-    // TODO: Implementar API call para deletar endereço
-    console.log('Delete address:', addressId);
-    toast({
-      title: t('address.deleteSuccess'),
-      description: t('address.deleteSuccessDescription'),
-    });
-  };
-
-  const handleSetPrimaryAddress = (addressId: string) => {
-    if (!canEditAddress) {
-      toast({
-        title: t('errors.accessDenied'),
-        description: t('errors.requiresPermission', { permission: 'customers.addresses.update' }),
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    // TODO: Implementar API call para setar endereço primário
-    console.log('Set primary address:', addressId);
-    toast({
-      title: t('address.setPrimarySuccess'),
-      description: t('address.setPrimarySuccessDescription'),
-    });
-  };
+  // Address create/edit/delete/set-primary actions are intentionally not wired up:
+  // the backend has handler logic for them (CustomerHandler.HandleAddAddressAsync and
+  // friends) but no controller route exposes it yet. Re-enable the address action
+  // buttons below once those endpoints ship.
 
   if (isLoading) {
     return (
@@ -157,9 +109,9 @@ export function CustomerDetailsPage() {
     return (
       <div className="text-center py-12">
         <User className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-        <h3 className="text-lg font-medium">Customer not found</h3>
+        <h3 className="text-lg font-medium">{t('customer.notFoundTitle')}</h3>
         <p className="text-muted-foreground mt-2">
-          The customer you're looking for doesn't exist or you don't have access.
+          {t('customer.notFoundDescription')}
         </p>
         <Button
           onClick={() => navigate({ to: '/customers' })}
@@ -167,7 +119,7 @@ export function CustomerDetailsPage() {
           variant="outline"
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Customers
+          {t('customer.backToCustomers')}
         </Button>
       </div>
     );
@@ -398,13 +350,6 @@ export function CustomerDetailsPage() {
                 <MapPin className="h-5 w-5" />
                 {t('customer.addresses')}
               </CardTitle>
-              {/* Botão Add Address - só se tem permissão */}
-              {hasPermission('customers.addresses.create') && (
-                <Button size="sm" className="gap-2">
-                  <Plus className="h-4 w-4" />
-                  {t('address.addNew')}
-                </Button>
-              )}
             </CardHeader>
             <CardContent>
               {customer.addresses && customer.addresses.length > 0 ? (
@@ -510,48 +455,6 @@ export function CustomerDetailsPage() {
                               </div>
                             )}
                           </div>
-
-                          {/* Address Actions */}
-                          <div className="flex flex-col gap-2 ml-4">
-                            {/* Set Primary - só se tem permissão e não é primary */}
-                            {canEditAddress && !address.isPrimary && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleSetPrimaryAddress(address.id)}
-                                className="justify-start gap-2 text-xs"
-                              >
-                                <Star className="h-3 w-3" />
-                                {t('address.setPrimary')}
-                              </Button>
-                            )}
-                            
-                            {/* Edit Address - só se tem permissão */}
-                            {canEditAddress && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setSelectedAddress(address)}
-                                className="justify-start gap-2 text-xs"
-                              >
-                                <Edit className="h-3 w-3" />
-                                {t('common.edit')}
-                              </Button>
-                            )}
-                            
-                            {/* Delete Address - só se tem permissão e não é primary */}
-                            {canDeleteAddress && !address.isPrimary && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleDeleteAddress(address.id)}
-                                className="justify-start gap-2 text-xs text-red-600 hover:text-red-700 hover:bg-red-50"
-                              >
-                                <Trash2 className="h-3 w-3" />
-                                {t('common.delete')}
-                              </Button>
-                            )}
-                          </div>
                         </div>
                       </CardContent>
                     </Card>
@@ -564,12 +467,6 @@ export function CustomerDetailsPage() {
                   <p className="text-muted-foreground mt-2 mb-4">
                     {t('address.noAddressesDescription')}
                   </p>
-                  {hasPermission('customers.addresses.create') && (
-                    <Button className="gap-2">
-                      <Plus className="h-4 w-4" />
-                      {t('address.addFirstAddress')}
-                    </Button>
-                  )}
                 </div>
               )}
             </CardContent>

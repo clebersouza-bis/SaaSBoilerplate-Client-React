@@ -13,6 +13,7 @@ export interface BillingAccessBlockedEvent {
   status: number;
   code?: string;
   message: string;
+  severity?: 'warning' | 'blocking';
   subscriptionStatus?: string;
   gracePeriodEndsUtc?: string;
   allowed?: string[];

@@ -1,11 +1,10 @@
 // components/layout/UserMenu.tsx - VERSÃO SIMPLIFICADA COM COMPONENTES
 import * as React from 'react';
 import { useState } from 'react';
-import { 
-  User, 
-  Settings, 
-  LogOut, 
-  Shield, 
+import {
+  User,
+  Settings,
+  LogOut,
   HelpCircle,
   ChevronDown,
   Building2
@@ -17,23 +16,20 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuPortal,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAuthStore } from '@/features/auth/stores/auth.store';
 import { logout as apiLogout } from '@/features/auth/api/auth.api';
 import { useTranslation } from '@/hooks/useTranslation';
-import { TenantSwitcher } from '@/components/TenantSwitcher';
+import { CompanySwitcherDialog } from '@/components/CompanySwitcherDialog';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from './ThemeToggle';
 
 export function UserMenu() {
-  const { t } = useTranslation();
+  const { t, currentLanguage } = useTranslation();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [companyDialogOpen, setCompanyDialogOpen] = useState(false);
   
   const { user, logout: storeLogout, tenantAccesses, currentTenantId } = useAuthStore();
   
@@ -43,7 +39,7 @@ export function UserMenu() {
       await apiLogout();
       await storeLogout();
       window.location.href = '/login';
-    } catch (error) {
+    } catch {
       await storeLogout();
       window.location.href = '/login';
     } finally {
@@ -135,16 +131,18 @@ export function UserMenu() {
         
         {/* Tenant Switcher Section */}
         {hasMultipleTenants && (
-          <div className="px-3 py-2">
-            <div className="text-xs text-muted-foreground mb-2">
-              {t('tenant.switchTenant')}
-            </div>
-            <div className="border rounded-lg p-2">
-              <TenantSwitcher />
-            </div>
-          </div>
+          <DropdownMenuItem
+            className="cursor-pointer px-3 py-2"
+            onSelect={(event) => {
+              event.preventDefault();
+              setCompanyDialogOpen(true);
+            }}
+          >
+            <Building2 className="mr-2 h-4 w-4" />
+            <span>{t('tenant.switchTenant')}</span>
+          </DropdownMenuItem>
         )}
-        
+
         {/* Language & Theme Section */}
         <div className="px-3 py-2">
           <div className="text-xs text-muted-foreground mb-2">
@@ -153,7 +151,7 @@ export function UserMenu() {
           <div className="flex items-center gap-2">
             <div className="flex-1">
               <LanguageSwitcher />
-              {useTranslation().currentLanguage}
+              {currentLanguage}
             </div>
             <ThemeToggle />
           </div>
@@ -177,15 +175,6 @@ export function UserMenu() {
             <Settings className="mr-2 h-4 w-4" />
             <span>{t('navigation.settings')}</span>
           </DropdownMenuItem>
-          {user?.permissions?.includes('admin') && (
-            <DropdownMenuItem 
-              className="cursor-pointer px-3 py-2"
-              onClick={() => window.location.href = '/admin'}
-            >
-              <Shield className="mr-2 h-4 w-4" />
-              <span>{t('navigation.admin')}</span>
-            </DropdownMenuItem>
-          )}
         </DropdownMenuGroup>
         
         <DropdownMenuSeparator />
@@ -215,6 +204,7 @@ export function UserMenu() {
           </span>
         </DropdownMenuItem>
       </DropdownMenuContent>
+      <CompanySwitcherDialog open={companyDialogOpen} onOpenChange={setCompanyDialogOpen} />
     </DropdownMenu>
   );
 }

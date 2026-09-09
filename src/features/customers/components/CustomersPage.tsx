@@ -2,17 +2,14 @@
 import * as React from 'react';
 import { useState, useEffect } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { 
-  Plus, 
-  Search, 
-  Filter, 
-  Download, 
-  X, 
+import {
+  Plus,
+  Search,
+  X,
   Users,
   TrendingUp,
   Building2,
-  Clock,
-  Calendar
+  Clock
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -57,37 +54,19 @@ export function CustomersPage() {
     
     // Clientes inativos
     const inactiveCustomers = customers.filter(c => !c.isActive).length;
-    
-    // Clientes criados este mês (exemplo)
-    const currentMonth = new Date().getMonth();
-    const currentYear = new Date().getFullYear();
-    
-    // Nota: A API não retorna createdDate, então usamos um mock
-    // Quando a API tiver createdDate, ajuste:
-    // const newThisMonth = customers.filter(c => {
-    //   const created = new Date(c.createdDate);
-    //   return created.getMonth() === currentMonth && 
-    //          created.getFullYear() === currentYear;
-    // }).length;
-    
-    const newThisMonth = Math.round(totalCustomers * 0.12); // 12% do total como mock
-    
+
     // Porcentagens
-    const activePercentage = totalCustomers > 0 ? 
+    const activePercentage = totalCustomers > 0 ?
       Math.round((activeCustomers / totalCustomers) * 100) : 0;
-    const inactivePercentage = totalCustomers > 0 ? 
+    const inactivePercentage = totalCustomers > 0 ?
       Math.round((inactiveCustomers / totalCustomers) * 100) : 0;
-    const newPercentage = totalCustomers > 0 ? 
-      Math.round((newThisMonth / totalCustomers) * 100) : 0;
 
     return {
       totalCustomers,
       activeCustomers,
       inactiveCustomers,
-      newThisMonth,
       activePercentage,
       inactivePercentage,
-      newPercentage
     };
   };
 
@@ -112,16 +91,7 @@ export function CustomersPage() {
       bgColor: 'bg-green-500/10',
       description: t('stats.activeCustomersDesc')
     },
-    { 
-      label: t('stats.newThisMonth'), 
-      value: statsData.newThisMonth.toLocaleString(), 
-      change: `+${statsData.newPercentage}%`, 
-      icon: Calendar, 
-      color: 'text-purple-500', 
-      bgColor: 'bg-purple-500/10',
-      description: t('stats.newThisMonthDesc')
-    },
-    { 
+    {
       label: t('stats.inactiveCustomers'), 
       value: statsData.inactiveCustomers.toLocaleString(), 
       change: `${statsData.inactivePercentage}%`, 
@@ -161,7 +131,7 @@ export function CustomersPage() {
 };
 
   const handleDialogSuccess = () => {
-    console.log('Customer operation successful');
+    setDialogOpen(false);
   };
 
   const handleResetFilters = () => {
@@ -190,17 +160,8 @@ export function CustomersPage() {
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-            <Button 
-              variant="outline" 
-              size="sm" 
-              className="gap-2 flex-1 sm:flex-none"
-              disabled={isLoading}
-            >
-              <Download className="h-4 w-4" />
-              {t('table.export')}
-            </Button>
-            <Button 
-              onClick={handleCreate} 
+            <Button
+              onClick={handleCreate}
               className="gap-2 flex-1 sm:flex-none"
               disabled={isLoading}
             >
@@ -270,15 +231,6 @@ export function CustomersPage() {
               />
             </div>
             <div className="flex gap-2 flex-wrap">
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="gap-2"
-                disabled={isLoading}
-              >
-                <Filter className="h-4 w-4" />
-                {t('table.filters')}
-              </Button>
               {searchTerm && (
                 <Button 
                   variant="ghost" 
@@ -366,7 +318,7 @@ export function CustomersPage() {
               timestamp: new Date().toLocaleTimeString() 
             })}
           </p>
-          <p className="text-[10px]">BIS Core CRM • Professional Edition • v1.0.0</p>
+          <p className="text-[10px]">v1.0.0 • ELYON - AI Hotel Operation</p>
         </div>
       </div>
     </div>

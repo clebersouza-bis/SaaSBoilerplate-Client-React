@@ -46,7 +46,7 @@ i18n
       prefix: '{{',
       suffix: '}}',
       // Função de interpolação customizada se necessário
-      format: (value, format, lng) => {
+      format: (value, format) => {
         if (format === 'uppercase') return value.toUpperCase();
         if (format === 'lowercase') return value.toLowerCase();
         if (format === 'capitalize') {
@@ -76,7 +76,7 @@ i18n
 
 // Função auxiliar para usar variáveis
 export const createT = (namespace?: string) => {
-  return (key: string, variables?: Record<string, any>) => {
+  return (key: string, variables?: Record<string, unknown>) => {
     return i18n.t(key, { ns: namespace, ...variables });
   };
 };

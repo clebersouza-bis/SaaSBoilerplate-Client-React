@@ -1,8 +1,7 @@
 // features/settings/components/UsersManagement.tsx
 import * as React from 'react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
-  Plus,
   Search,
   MoreVertical,
   Edit,
@@ -18,9 +17,7 @@ import {
   Check,
   X,
   Save,
-  Key,
   Info,
-  AlertCircle,
   Globe
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -49,7 +46,6 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import api from '@/lib/api/client';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -97,6 +93,18 @@ interface ApiRole {
   isActive: boolean;
   isDefault?: boolean;
   description?: string;
+}
+
+type UserRoleAssignment = NonNullable<ApiUser['userRoles']>[number];
+
+interface SaveUserPayload {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string | null;
+  active: boolean;
+  roleIds: string[];
+  language: string | null;
 }
 
 interface FormData {
@@ -153,7 +161,7 @@ export function UsersManagement() {
   });
 
   // Carregar dados da API
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setIsLoading(true);
     try {
       const [usersResponse, rolesResponse] = await Promise.all([
@@ -168,25 +176,25 @@ export function UsersManagement() {
       const activeRoles = rolesData.filter((role: ApiRole) => role.isActive);
       setRoles(activeRoles);
 
-    } catch (error) {
+    } catch {
       toast.error(t('common.errorLoadingData'), {
         duration: 3000,
       });
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [t]);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
   // Quando selecionar um user para editar
   useEffect(() => {
     if (selectedUser && showUserDialog) {
       const userRoles = new Set(
         selectedUser.userRoles
-          ?.map((ur: any) => ur?.role?.id)
+          ?.map((ur: UserRoleAssignment) => ur?.role?.id)
           .filter(Boolean) || []
       );
       setSelectedRoles(userRoles);
@@ -215,7 +223,7 @@ export function UsersManagement() {
   }, [selectedUser, showUserDialog]);
 
   // Funções para atualizar o formData
-  const updateFormData = (field: keyof FormData, value: any) => {
+  const updateFormData = (field: keyof FormData, value: FormData[keyof FormData]) => {
     setFormData(prev => ({
       ...prev,
       [field]: value
@@ -229,7 +237,7 @@ export function UsersManagement() {
       (user.phone?.toLowerCase()?.includes(searchTerm.toLowerCase()) ?? false);
 
     const matchesRole = selectedRole === 'all' ||
-      user.userRoles?.some((ur: any) => ur?.role?.id === selectedRole) || false;
+      user.userRoles?.some((ur: UserRoleAssignment) => ur?.role?.id === selectedRole) || false;
 
     const matchesStatus = selectedStatus === 'all' ||
       (selectedStatus === 'active' ? user.active : !user.active);
@@ -296,15 +304,21 @@ export function UsersManagement() {
 
   const handleToggleStatus = async (user: ApiUser) => {
     try {
-      await api.patch(`/users/${user.id}`, {
-        active: !user.active
+      await api.put(`/users/${user.id}`, {
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        phone: user.phone || null,
+        language: user.language || null,
+        roleIds: user.userRoles?.map((userRole) => userRole.role.id) || [],
+        active: !user.active,
       });
       toast.success(user.active ? t('settings.userDeactivated') : t('settings.userActivated'), {
         description: t('settings.userStatusChangedDescription', { email: user.email }),
         duration: 3000,
       });
       await loadData();
-    } catch (error) {
+    } catch {
       toast.error(t('settings.errorUpdatingUser'), {
         description: t('settings.errorUpdatingUserDescription', { email: user.email }),
         duration: 3000,
@@ -353,7 +367,7 @@ export function UsersManagement() {
 
     setIsSaving(true);
     try {
-      const userData: any = {
+      const userData: SaveUserPayload = {
         firstName: formData.firstName.trim(),
         lastName: formData.lastName.trim(),
         email: formData.email.trim(),
@@ -666,7 +680,7 @@ export function UsersManagement() {
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
-                          {user.userRoles?.slice(0, 2).map((ur: any, index: number) => (
+                          {user.userRoles?.slice(0, 2).map((ur: UserRoleAssignment, index: number) => (
                             <Badge key={index} variant="outline" className="text-xs px-1.5 py-0.5 truncate max-w-[80px]">
                               {ur?.role?.name || t('settings.noRole')}
                             </Badge>

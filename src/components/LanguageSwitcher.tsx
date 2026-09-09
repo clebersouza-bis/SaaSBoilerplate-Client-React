@@ -11,8 +11,7 @@ import {
 import { useTranslation } from '@/hooks/useTranslation';
 
 export function LanguageSwitcher() {
-  const { currentLanguage, changeLanguage, getCurrentLanguage } = useTranslation();
-  const currentLang = getCurrentLanguage();
+  const { currentLanguage, changeLanguage } = useTranslation();
 
   return (
     <DropdownMenu>
