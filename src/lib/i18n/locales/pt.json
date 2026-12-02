@@ -333,7 +333,10 @@
     "settings": "Configurações",
     "profile": "Perfil",
     "notifications": "Notificações",
-    "admin": "Painel Admin"
+    "admin": "Painel Admin",
+    "tickets": "Chamados",
+    "rooms": "Quadro de quartos",
+    "hotelSetup": "Configuração do hotel"
   },
   "tenant": {
     "switchTenant": "Trocar Empresa",
@@ -1172,5 +1175,339 @@
   },
   "footer": {
     "dataBasedOnApi": "Dados atualizados em {timestamp} a partir da API"
+  },
+  "operations": {
+    "enums": {
+      "housekeeping": {
+        "Dirty": "Sujo",
+        "InProgress": "Em limpeza",
+        "Clean": "Limpo",
+        "Inspected": "Inspecionado"
+      },
+      "occupancy": {
+        "Vacant": "Vago",
+        "Occupied": "Ocupado",
+        "DueOut": "Saída hoje",
+        "DueIn": "Chegada hoje"
+      },
+      "locationType": {
+        "PublicArea": "Área comum",
+        "BackOfHouse": "Área interna",
+        "Outdoor": "Área externa",
+        "Facility": "Instalação",
+        "Other": "Outro"
+      },
+      "ticketPriority": {
+        "Low": "Baixa",
+        "Normal": "Normal",
+        "High": "Alta",
+        "Urgent": "Urgente"
+      },
+      "ticketSource": {
+        "Staff": "Equipe",
+        "Phone": "Telefone",
+        "GuestMessaging": "Mensagem do hóspede",
+        "Pms": "PMS",
+        "Ai": "IA",
+        "Inspection": "Inspeção"
+      },
+      "ticketStatus": {
+        "Open": "Aberto",
+        "InProgress": "Em andamento",
+        "OnHold": "Em espera",
+        "Done": "Concluído",
+        "Cancelled": "Cancelado"
+      },
+      "ticketType": {
+        "Housekeeping": "Governança",
+        "Maintenance": "Manutenção",
+        "GuestRequest": "Pedido do hóspede",
+        "Complaint": "Reclamação",
+        "Inspection": "Inspeção",
+        "Other": "Outro"
+      }
+    },
+    "property": {
+      "select": "Selecionar hotel",
+      "loadError": "Não foi possível carregar os hotéis. Tente novamente.",
+      "noneTitle": "Nenhum hotel cadastrado",
+      "noneDescription": "Cadastre seu primeiro hotel para começar a operar.",
+      "noneNoPermission": "Peça a um administrador para cadastrar um hotel.",
+      "goToSetup": "Configurar hotel"
+    },
+    "tickets": {
+      "title": "Chamados",
+      "subtitle": "Todos os pedidos, problemas e tarefas dos departamentos em uma única fila.",
+      "new": "Novo chamado",
+      "empty": "Nenhum chamado com esses filtros.",
+      "overdue": "Atrasado",
+      "unassigned": "Sem responsável",
+      "roomLabel": "Quarto {{number}}",
+      "totalCount": "{{count}} chamados",
+      "summary": {
+        "open": "Abertos",
+        "inProgress": "Em andamento",
+        "onHold": "Em espera",
+        "overdue": "Atrasados",
+        "unassigned": "Sem responsável",
+        "completedToday": "Concluídos (24h)"
+      },
+      "filters": {
+        "search": "Buscar por número, título ou quarto…",
+        "active": "Ativos",
+        "all": "Todos os status",
+        "allDepartments": "Todos os departamentos",
+        "mine": "Meus chamados",
+        "unassigned": "Sem responsável",
+        "overdue": "Atrasados",
+        "sort": {
+          "priority": "Ordenar: prioridade",
+          "due": "Ordenar: prazo",
+          "created": "Ordenar: mais recentes"
+        }
+      },
+      "columns": {
+        "title": "Chamado",
+        "department": "Departamento",
+        "status": "Status",
+        "priority": "Prioridade",
+        "due": "Prazo"
+      },
+      "create": {
+        "title": "Novo chamado",
+        "description": "Escolha um item do catálogo para preencher departamento, prioridade e prazo automaticamente.",
+        "serviceItem": "Item do catálogo",
+        "serviceItemNone": "Pedido avulso (sem item do catálogo)",
+        "serviceItemHint": "Vai para {{department}} com a prioridade e o prazo do catálogo. Você ainda pode alterá-los.",
+        "slaShort": "Prazo {{minutes}} min",
+        "slaHint": "Deixe vazio para usar o prazo do catálogo ({{minutes}} min).",
+        "titleField": "Título",
+        "descriptionField": "Detalhes",
+        "room": "Quarto",
+        "roomSearch": "Digite o número do quarto…",
+        "location": "Área",
+        "locationNone": "Nenhuma área",
+        "department": "Departamento",
+        "departmentPlaceholder": "Selecione um departamento",
+        "assignee": "Responsável",
+        "assigneeNone": "Qualquer pessoa do departamento",
+        "type": "Tipo",
+        "priority": "Prioridade",
+        "source": "Recebido por",
+        "dueAt": "Prazo",
+        "submit": "Criar chamado",
+        "created": "Chamado #{{number}} criado",
+        "titleRequired": "Informe um título ou escolha um item do catálogo.",
+        "departmentRequired": "Selecione o departamento responsável."
+      },
+      "detail": {
+        "where": "Local",
+        "guest": "Hóspede",
+        "department": "Departamento",
+        "assignee": "Responsável",
+        "createdAt": "Criado em",
+        "dueAt": "Prazo",
+        "startedAt": "Iniciado em",
+        "completedAt": "Concluído em",
+        "serviceItem": "Item do catálogo",
+        "resolution": "Resolução",
+        "reopenCount": "Reaberto {{count}}×",
+        "assignTitle": "Atribuição",
+        "assign": "Atribuir",
+        "assigned": "Atribuição atualizada",
+        "edit": "Editar detalhes",
+        "updated": "Chamado atualizado",
+        "noteRequired": "Informe o motivo.",
+        "delete": "Excluir chamado",
+        "deleteTitle": "Excluir o chamado #{{number}}?",
+        "deleteDescription": "Ele sairá da fila e dos relatórios. Prefira cancelar se o serviço apenas não for mais necessário.",
+        "deleted": "Chamado excluído",
+        "actions": {
+          "start": "Iniciar",
+          "hold": "Pausar",
+          "complete": "Concluir",
+          "cancel": "Cancelar chamado",
+          "reopen": "Reabrir"
+        },
+        "done": {
+          "start": "Atendimento iniciado",
+          "hold": "Chamado pausado",
+          "complete": "Chamado concluído",
+          "cancel": "Chamado cancelado",
+          "reopen": "Chamado reaberto"
+        },
+        "notePrompt": {
+          "hold": "Por que está pausado?",
+          "complete": "Nota de resolução",
+          "cancel": "Por que está sendo cancelado?",
+          "reopen": "Por que está sendo reaberto?"
+        }
+      },
+      "timeline": {
+        "title": "Histórico",
+        "system": "Sistema",
+        "created": "{{actor}} criou o chamado",
+        "statusChanged": "{{actor}} alterou o status: {{from}} → {{to}}",
+        "priorityChanged": "{{actor}} alterou a prioridade: {{from}} → {{to}}",
+        "dueChanged": "{{actor}} definiu o prazo para {{to}}",
+        "dueCleared": "{{actor}} removeu o prazo",
+        "assigned": "{{actor}} encaminhou para {{department}}",
+        "assignedToUser": "{{actor}} atribuiu a {{user}} ({{department}})",
+        "detailsUpdated": "{{actor}} editou os detalhes",
+        "commentPlaceholder": "Adicione uma nota ou atualização…",
+        "internal": "Interno (só equipe)",
+        "internalBadge": "interno",
+        "addComment": "Adicionar nota"
+      }
+    },
+    "rooms": {
+      "title": "Quadro de quartos",
+      "subtitle": "Status de limpeza e ocupação de todos os quartos, ao vivo.",
+      "search": "Buscar quarto ou tipo…",
+      "allFloors": "Todos os andares",
+      "floorLabel": "Andar {{floor}}",
+      "noFloor": "Sem andar",
+      "empty": "Nenhum quarto cadastrado neste hotel.",
+      "emptyAction": "Cadastrar quartos",
+      "noMatches": "Nenhum quarto com esses filtros.",
+      "dueOutShort": "SAI",
+      "dueInShort": "CHEGA",
+      "summary": {
+        "occupied": "Ocupados",
+        "vacant": "Vagos",
+        "outOfOrder": "Bloqueados",
+        "doNotDisturb": "Não perturbe"
+      },
+      "sheet": {
+        "housekeeping": "Limpeza",
+        "occupancy": "Ocupação",
+        "availability": "Disponibilidade",
+        "outOfOrder": "Fora de ordem",
+        "outOfService": "Fora de uso",
+        "reason": "Motivo (ex.: vazamento, conserto do ar)…",
+        "reasonRequired": "Informe o motivo para bloquear o quarto.",
+        "changedAt": "Status alterado {{when}}",
+        "updated": "Quarto {{number}} atualizado",
+        "openTickets": "Chamados abertos",
+        "noOpenTickets": "Nenhum chamado aberto para este quarto."
+      }
+    },
+    "setup": {
+      "title": "Configuração do hotel",
+      "subtitle": "Hotéis, departamentos, quartos, áreas e o catálogo de serviços.",
+      "tabs": {
+        "properties": "Hotéis",
+        "departments": "Departamentos",
+        "roomTypes": "Tipos de quarto",
+        "rooms": "Quartos",
+        "locations": "Áreas",
+        "serviceItems": "Catálogo de serviços"
+      },
+      "entities": {
+        "property": "hotel",
+        "department": "departamento",
+        "roomType": "tipo de quarto",
+        "room": "quarto",
+        "location": "área",
+        "serviceItem": "item do catálogo"
+      },
+      "add": "Adicionar {{entity}}",
+      "addTitle": "Novo(a) {{entity}}",
+      "editTitle": "Editar {{entity}}",
+      "deleteTitle": "Excluir \"{{name}}\"?",
+      "deleteDescription": "Não é possível desfazer. Itens em uso podem ser bloqueados pelo sistema; nesse caso, desative-os.",
+      "saved": "Salvo",
+      "deleted": "Excluído",
+      "required": "Campo obrigatório",
+      "none": "Nenhum",
+      "active": "Ativo",
+      "inactive": "Inativo",
+      "fields": {
+        "name": "Nome",
+        "code": "Código",
+        "floor": "Andar",
+        "description": "Descrição",
+        "notes": "Observações"
+      },
+      "properties": {
+        "description": "Cada hotel tem seus próprios quartos, departamentos e numeração de chamados.",
+        "empty": "Nenhum hotel ainda. Cadastre o primeiro para começar.",
+        "current": "atual",
+        "timeZone": "Fuso horário",
+        "timeZoneHint": "Nome IANA, ex.: America/Sao_Paulo. Usado em prazos e relatórios.",
+        "invalidTimeZone": "Escolha um fuso horário da lista.",
+        "phone": "Telefone",
+        "email": "E-mail",
+        "line1": "Endereço",
+        "line2": "Complemento",
+        "city": "Cidade",
+        "state": "Estado",
+        "postalCode": "CEP",
+        "country": "País",
+        "rooms": "Quartos"
+      },
+      "departments": {
+        "description": "Equipes que recebem chamados. Membros podem ser atribuídos e supervisores acompanham a fila.",
+        "empty": "Nenhum departamento ainda. Crie os padrões com um clique.",
+        "seedDefaults": "Criar departamentos padrão",
+        "seeded": "Departamentos padrão criados",
+        "contact": "Contato",
+        "contactHint": "Ramal, canal de rádio ou telefone.",
+        "membersTitle": "Membros · {{name}}",
+        "membersDescription": "Pessoas que podem receber chamados deste departamento.",
+        "noMembers": "Nenhum membro ainda.",
+        "addMember": "Adicionar membro",
+        "selectUser": "Selecione um usuário",
+        "supervisor": "Supervisor",
+        "add": "Adicionar",
+        "removeMember": "Remover membro",
+        "memberAdded": "Membro adicionado",
+        "memberRemoved": "Membro removido",
+        "needUsersRead": "Você precisa de permissão para ver usuários para adicionar membros."
+      },
+      "roomTypes": {
+        "description": "Categorias como Standard, Duplo ou Suíte, com capacidade e tempo de limpeza.",
+        "empty": "Nenhum tipo de quarto ainda.",
+        "maxOccupancy": "Máx. hóspedes",
+        "cleaningMinutes": "Tempo de limpeza (min)",
+        "cleaningHint": "Usado para planejar a carga da governança."
+      },
+      "rooms": {
+        "description": "{{count}} quartos cadastrados.",
+        "empty": "Nenhum quarto ainda. Use \"Adicionar faixa\" para criar vários de uma vez.",
+        "number": "Número",
+        "roomType": "Tipo de quarto",
+        "building": "Bloco / ala",
+        "bulkButton": "Adicionar faixa",
+        "bulkTitle": "Adicionar faixa de quartos",
+        "bulkDescription": "Cria todos os números da faixa. Números já existentes são recusados.",
+        "bulkFrom": "Do número",
+        "bulkTo": "Até o número",
+        "bulkFloorAuto": "Automático (101 → 1)",
+        "bulkHint": "Informe o primeiro e o último número.",
+        "bulkPreview": "Serão criados {{count}} quartos: de {{first}} a {{last}}.",
+        "bulkInvalid": "Informe uma faixa válida (o último número deve ser maior ou igual ao primeiro).",
+        "bulkTooMany": "No máximo {{max}} quartos por vez.",
+        "bulkSubmit": "Criar quartos",
+        "bulkCreated": "{{count}} quartos criados"
+      },
+      "locations": {
+        "description": "Locais fora dos quartos onde há serviço: recepção, piscina, cozinha, estacionamento.",
+        "empty": "Nenhuma área ainda.",
+        "type": "Tipo"
+      },
+      "serviceItems": {
+        "description": "Pedidos padrão (toalhas extras, ar não gela…) com departamento, prioridade e prazo. Ao escolher um, o chamado é preenchido automaticamente.",
+        "empty": "Nenhum item no catálogo ainda.",
+        "needDepartments": "Crie os departamentos primeiro e depois os itens do catálogo.",
+        "namePlaceholder": "Toalhas extras",
+        "department": "Departamento",
+        "ticketType": "Tipo de chamado",
+        "priority": "Prioridade",
+        "sla": "Prazo (min)",
+        "slaHint": "Prazo contado a partir da abertura do chamado.",
+        "guestFacing": "Hóspede pode pedir"
+      }
+    }
   }
 }

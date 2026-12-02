@@ -95,3 +95,14 @@ Frontend for the ELYON SaaS platform focused on AI-assisted hotel operations.
 ## Known Frontend/Backend Contract Gaps (as of 2026-09-09 audit)
 - `src/features/customers/api/customers.api.ts`'s `addCustomerAddress`/`updateCustomerAddress`/`deleteCustomerAddress` call `POST/PUT/DELETE /customers/{id}/addresses/...`, but the backend's `CustomersController` does not expose routes for these (the `CustomerHandler` application-layer methods exist but are unrouted). The UI currently hides the corresponding buttons in `CustomerDetailsPage.tsx` rather than calling these. Wire the buttons back up once the backend routes exist.
 - `POST /auth/register` returns an `ApiResponse<Result>` envelope (`{success, data: {success, errorCode, message, statusCode}}`) with no `userId`/`email`/`createdAt` fields. `RegisterUserResponse` in `src/types/auth.ts` was corrected to match this; no caller currently reads user fields off the response, but don't reintroduce that assumption without checking the backend again.
+
+## Hotel Operations UI (added 2026-12-02)
+- Feature folder: `src/features/operations` (api/, hooks/, stores/, utils/, components/{tickets,rooms,setup}).
+- Routes: `/operations/tickets` (tickets.read), `/operations/rooms` (properties.read), `/operations/setup` (properties.read; menu shown with properties.update).
+- Contracts mirror `ELYON/src/Application/DTOs/Operations/OperationsDtos.cs`; operations enums travel as strings (billing still uses ints - do not add a global converter assumption).
+- Every operations endpoint is property-scoped (`/api/properties/{propertyId}/...`). The working property is resolved by `useCurrentProperty` and persisted per tenant in localStorage (`elyon.currentProperty`); `PropertyGate` handles loading / no-hotel states.
+- Query keys start with `['ops', tenantId, propertyId, ...]`; mutations go through `useOpsMutation`, which invalidates scopes and shows the success toast. Error toasts come from the axios interceptor - do not add per-mutation error toasts.
+- Ticket queue, room board and summaries refetch every 30s so several staff see each other's changes (no websockets yet).
+- Ticket edits send `version` (xmin) for optimistic concurrency; a 409 means someone else changed it.
+- Setup tabs reuse `CrudSection` + `EntityFormDialog` (field-driven); add new setup entities the same way.
+- i18n: all strings under `operations.*` in en/pt/es (parity enforced).
