@@ -333,7 +333,10 @@
     "settings": "Settings",
     "profile": "Profile",
     "notifications": "Notifications",
-    "admin": "Admin Panel"
+    "admin": "Admin Panel",
+    "tickets": "Tickets",
+    "rooms": "Room board",
+    "hotelSetup": "Hotel setup"
   },
   "tenant": {
     "switchTenant": "Switch Company",
@@ -1172,5 +1175,339 @@
     "promoCodePlaceholder": "PROMO2024",
     "contactPhone": "+1 (888) 555-0123",
     "contactEmail": "sales@elyon.com"
+  },
+  "operations": {
+    "enums": {
+      "housekeeping": {
+        "Dirty": "Dirty",
+        "InProgress": "Cleaning",
+        "Clean": "Clean",
+        "Inspected": "Inspected"
+      },
+      "occupancy": {
+        "Vacant": "Vacant",
+        "Occupied": "Occupied",
+        "DueOut": "Due out",
+        "DueIn": "Due in"
+      },
+      "locationType": {
+        "PublicArea": "Public area",
+        "BackOfHouse": "Back of house",
+        "Outdoor": "Outdoor",
+        "Facility": "Facility",
+        "Other": "Other"
+      },
+      "ticketPriority": {
+        "Low": "Low",
+        "Normal": "Normal",
+        "High": "High",
+        "Urgent": "Urgent"
+      },
+      "ticketSource": {
+        "Staff": "Staff",
+        "Phone": "Phone",
+        "GuestMessaging": "Guest messaging",
+        "Pms": "PMS",
+        "Ai": "AI",
+        "Inspection": "Inspection"
+      },
+      "ticketStatus": {
+        "Open": "Open",
+        "InProgress": "In progress",
+        "OnHold": "On hold",
+        "Done": "Done",
+        "Cancelled": "Cancelled"
+      },
+      "ticketType": {
+        "Housekeeping": "Housekeeping",
+        "Maintenance": "Maintenance",
+        "GuestRequest": "Guest request",
+        "Complaint": "Complaint",
+        "Inspection": "Inspection",
+        "Other": "Other"
+      }
+    },
+    "property": {
+      "select": "Select hotel",
+      "loadError": "Could not load hotels. Please try again.",
+      "noneTitle": "No hotel set up yet",
+      "noneDescription": "Create your first hotel to start running operations.",
+      "noneNoPermission": "Ask an administrator to set up a hotel.",
+      "goToSetup": "Set up hotel"
+    },
+    "tickets": {
+      "title": "Tickets",
+      "subtitle": "Every request, issue and task across departments in one queue.",
+      "new": "New ticket",
+      "empty": "No tickets match these filters.",
+      "overdue": "Overdue",
+      "unassigned": "Unassigned",
+      "roomLabel": "Room {{number}}",
+      "totalCount": "{{count}} tickets",
+      "summary": {
+        "open": "Open",
+        "inProgress": "In progress",
+        "onHold": "On hold",
+        "overdue": "Overdue",
+        "unassigned": "Unassigned",
+        "completedToday": "Done (24h)"
+      },
+      "filters": {
+        "search": "Search by number, title or room…",
+        "active": "Active",
+        "all": "All statuses",
+        "allDepartments": "All departments",
+        "mine": "Assigned to me",
+        "unassigned": "Unassigned",
+        "overdue": "Overdue",
+        "sort": {
+          "priority": "Sort: priority",
+          "due": "Sort: due date",
+          "created": "Sort: newest"
+        }
+      },
+      "columns": {
+        "title": "Request",
+        "department": "Department",
+        "status": "Status",
+        "priority": "Priority",
+        "due": "Due"
+      },
+      "create": {
+        "title": "New ticket",
+        "description": "Pick a catalog item to fill department, priority and deadline automatically.",
+        "serviceItem": "Catalog item",
+        "serviceItemNone": "Custom request (no catalog item)",
+        "serviceItemHint": "Routed to {{department}} with the catalog priority and SLA. You can still change them.",
+        "slaShort": "SLA {{minutes}} min",
+        "slaHint": "Leave empty to use the catalog SLA ({{minutes}} min).",
+        "titleField": "Title",
+        "descriptionField": "Details",
+        "room": "Room",
+        "roomSearch": "Type the room number…",
+        "location": "Area",
+        "locationNone": "No area",
+        "department": "Department",
+        "departmentPlaceholder": "Select a department",
+        "assignee": "Assign to",
+        "assigneeNone": "Anyone in the department",
+        "type": "Type",
+        "priority": "Priority",
+        "source": "Received via",
+        "dueAt": "Due by",
+        "submit": "Create ticket",
+        "created": "Ticket #{{number}} created",
+        "titleRequired": "Enter a title or pick a catalog item.",
+        "departmentRequired": "Select the department that will handle it."
+      },
+      "detail": {
+        "where": "Where",
+        "guest": "Guest",
+        "department": "Department",
+        "assignee": "Assigned to",
+        "createdAt": "Created",
+        "dueAt": "Due",
+        "startedAt": "Started",
+        "completedAt": "Completed",
+        "serviceItem": "Catalog item",
+        "resolution": "Resolution",
+        "reopenCount": "Reopened {{count}}×",
+        "assignTitle": "Assignment",
+        "assign": "Assign",
+        "assigned": "Assignment updated",
+        "edit": "Edit details",
+        "updated": "Ticket updated",
+        "noteRequired": "Please enter a reason.",
+        "delete": "Delete ticket",
+        "deleteTitle": "Delete ticket #{{number}}?",
+        "deleteDescription": "It will disappear from the queue and reports. Prefer cancelling if the work is just no longer needed.",
+        "deleted": "Ticket deleted",
+        "actions": {
+          "start": "Start",
+          "hold": "Put on hold",
+          "complete": "Complete",
+          "cancel": "Cancel ticket",
+          "reopen": "Reopen"
+        },
+        "done": {
+          "start": "Work started",
+          "hold": "Ticket put on hold",
+          "complete": "Ticket completed",
+          "cancel": "Ticket cancelled",
+          "reopen": "Ticket reopened"
+        },
+        "notePrompt": {
+          "hold": "Why is it on hold?",
+          "complete": "Resolution note",
+          "cancel": "Why is it being cancelled?",
+          "reopen": "Why is it being reopened?"
+        }
+      },
+      "timeline": {
+        "title": "Activity",
+        "system": "System",
+        "created": "{{actor}} created the ticket",
+        "statusChanged": "{{actor}} changed status: {{from}} → {{to}}",
+        "priorityChanged": "{{actor}} changed priority: {{from}} → {{to}}",
+        "dueChanged": "{{actor}} set the deadline to {{to}}",
+        "dueCleared": "{{actor}} removed the deadline",
+        "assigned": "{{actor}} routed it to {{department}}",
+        "assignedToUser": "{{actor}} assigned it to {{user}} ({{department}})",
+        "detailsUpdated": "{{actor}} edited the details",
+        "commentPlaceholder": "Add a note or update…",
+        "internal": "Internal (staff only)",
+        "internalBadge": "internal",
+        "addComment": "Add note"
+      }
+    },
+    "rooms": {
+      "title": "Room board",
+      "subtitle": "Live housekeeping and occupancy status of every room.",
+      "search": "Search room or type…",
+      "allFloors": "All floors",
+      "floorLabel": "Floor {{floor}}",
+      "noFloor": "No floor",
+      "empty": "No rooms registered for this hotel yet.",
+      "emptyAction": "Add rooms",
+      "noMatches": "No rooms match these filters.",
+      "dueOutShort": "OUT",
+      "dueInShort": "IN",
+      "summary": {
+        "occupied": "Occupied",
+        "vacant": "Vacant",
+        "outOfOrder": "Blocked",
+        "doNotDisturb": "Do not disturb"
+      },
+      "sheet": {
+        "housekeeping": "Housekeeping",
+        "occupancy": "Occupancy",
+        "availability": "Availability",
+        "outOfOrder": "Out of order",
+        "outOfService": "Out of service",
+        "reason": "Reason (e.g. water leak, AC repair)…",
+        "reasonRequired": "A reason is required to block the room.",
+        "changedAt": "Status changed {{when}}",
+        "updated": "Room {{number}} updated",
+        "openTickets": "Open tickets",
+        "noOpenTickets": "No open tickets for this room."
+      }
+    },
+    "setup": {
+      "title": "Hotel setup",
+      "subtitle": "Hotels, departments, rooms, areas and the service catalog.",
+      "tabs": {
+        "properties": "Hotels",
+        "departments": "Departments",
+        "roomTypes": "Room types",
+        "rooms": "Rooms",
+        "locations": "Areas",
+        "serviceItems": "Service catalog"
+      },
+      "entities": {
+        "property": "hotel",
+        "department": "department",
+        "roomType": "room type",
+        "room": "room",
+        "location": "area",
+        "serviceItem": "catalog item"
+      },
+      "add": "Add {{entity}}",
+      "addTitle": "New {{entity}}",
+      "editTitle": "Edit {{entity}}",
+      "deleteTitle": "Delete \"{{name}}\"?",
+      "deleteDescription": "This cannot be undone. Items in use may be blocked by the system; deactivate them instead.",
+      "saved": "Saved",
+      "deleted": "Deleted",
+      "required": "Required field",
+      "none": "None",
+      "active": "Active",
+      "inactive": "Inactive",
+      "fields": {
+        "name": "Name",
+        "code": "Code",
+        "floor": "Floor",
+        "description": "Description",
+        "notes": "Notes"
+      },
+      "properties": {
+        "description": "Each hotel (property) has its own rooms, departments and ticket numbering.",
+        "empty": "No hotels yet. Add the first one to get started.",
+        "current": "current",
+        "timeZone": "Time zone",
+        "timeZoneHint": "IANA name, e.g. America/Sao_Paulo. Used for deadlines and reports.",
+        "invalidTimeZone": "Pick a time zone from the list.",
+        "phone": "Phone",
+        "email": "E-mail",
+        "line1": "Address",
+        "line2": "Address line 2",
+        "city": "City",
+        "state": "State",
+        "postalCode": "Postal code",
+        "country": "Country",
+        "rooms": "Rooms"
+      },
+      "departments": {
+        "description": "Teams that receive tickets. Members can be assigned and supervisors oversee the queue.",
+        "empty": "No departments yet. Create the standard ones with one click.",
+        "seedDefaults": "Create standard departments",
+        "seeded": "Standard departments created",
+        "contact": "Contact",
+        "contactHint": "Extension, radio channel or phone.",
+        "membersTitle": "Members · {{name}}",
+        "membersDescription": "People who can be assigned tickets of this department.",
+        "noMembers": "No members yet.",
+        "addMember": "Add member",
+        "selectUser": "Select a user",
+        "supervisor": "Supervisor",
+        "add": "Add",
+        "removeMember": "Remove member",
+        "memberAdded": "Member added",
+        "memberRemoved": "Member removed",
+        "needUsersRead": "You need permission to view users to add members."
+      },
+      "roomTypes": {
+        "description": "Categories such as Standard, Double or Suite, with capacity and cleaning time.",
+        "empty": "No room types yet.",
+        "maxOccupancy": "Max guests",
+        "cleaningMinutes": "Cleaning time (min)",
+        "cleaningHint": "Used to plan housekeeping workload."
+      },
+      "rooms": {
+        "description": "{{count}} rooms registered.",
+        "empty": "No rooms yet. Use \"Add range\" to create many at once.",
+        "number": "Number",
+        "roomType": "Room type",
+        "building": "Building / wing",
+        "bulkButton": "Add range",
+        "bulkTitle": "Add a range of rooms",
+        "bulkDescription": "Creates every number in the range. Existing numbers are rejected.",
+        "bulkFrom": "From number",
+        "bulkTo": "To number",
+        "bulkFloorAuto": "Automatic (101 → 1)",
+        "bulkHint": "Enter the first and last room numbers.",
+        "bulkPreview": "{{count}} rooms will be created: {{first}} to {{last}}.",
+        "bulkInvalid": "Enter a valid range (the last number must be greater than or equal to the first).",
+        "bulkTooMany": "At most {{max}} rooms per batch.",
+        "bulkSubmit": "Create rooms",
+        "bulkCreated": "{{count}} rooms created"
+      },
+      "locations": {
+        "description": "Places outside guest rooms where work happens: lobby, pool, kitchen, parking.",
+        "empty": "No areas yet.",
+        "type": "Type"
+      },
+      "serviceItems": {
+        "description": "Standard requests (extra towels, AC not cooling…) with department, priority and SLA. Picking one fills the ticket automatically.",
+        "empty": "No catalog items yet.",
+        "needDepartments": "Create departments first, then add catalog items.",
+        "namePlaceholder": "Extra towels",
+        "department": "Department",
+        "ticketType": "Ticket type",
+        "priority": "Priority",
+        "sla": "SLA (min)",
+        "slaHint": "Deadline counted from ticket creation.",
+        "guestFacing": "Guest can request"
+      }
+    }
   }
 }
