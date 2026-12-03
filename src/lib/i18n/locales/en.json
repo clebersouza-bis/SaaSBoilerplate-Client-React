@@ -1038,6 +1038,44 @@
         "date": "Date",
         "amount": "Amount"
       }
+    },
+    "properties": {
+      "title": "Hotels & plans",
+      "subtitle": "One contract, one invoice. Each hotel picks its own plan and is billed per room.",
+      "overage": {
+        "autoExpand": "Rooms above the contracted number are added to the bill automatically (prorated).",
+        "block": "The contracted number of rooms is a cap: add rooms to the contract before creating more."
+      },
+      "cycle": {
+        "monthly": "month",
+        "yearly": "year"
+      },
+      "syncPending": "Syncing with billing…",
+      "estimatedTotal": "Estimated per {{cycle}}",
+      "billedRoomsTotal_one": "{{count}} billed room",
+      "billedRoomsTotal_other": "{{count}} billed rooms",
+      "empty": "No hotels yet. Create one in Hotel setup to start billing it.",
+      "columns": {
+        "hotel": "Hotel",
+        "plan": "Plan",
+        "activeRooms": "Active rooms",
+        "contractedRooms": "Contracted",
+        "billedRooms": "Billed",
+        "amount": "Per {{cycle}}"
+      },
+      "inactive": "Inactive (not billed)",
+      "pendingChange": "Changes to {{plan}} on {{date}}",
+      "perRoom": "{{price}} per room",
+      "planChanged": "Plan updated for {{hotel}}",
+      "planScheduled": "{{plan}} starts on {{date}}, at the next renewal.",
+      "contractedSaved": "Contracted rooms updated for {{hotel}}",
+      "confirm": {
+        "title": "Change the plan of {{hotel}}?",
+        "trial": "You are still in the trial: the change applies right away.",
+        "upgrade": "The upgrade applies now. The difference for the rest of the current period is added to the next invoice.",
+        "downgrade": "The hotel keeps its current plan until the end of the period already paid, then switches. No credit is issued.",
+        "action": "Change plan"
+      }
     }
   },
   "subscription": {

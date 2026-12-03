@@ -41,6 +41,7 @@ import {
 import type { BillingActionResponse, BillingHistoryItem } from '@/features/billing/api/types';
 import { extractApiErrorMessage } from '@/lib/api/error-utils';
 import { toast } from '@/hooks/use-toast';
+import { PropertyPlansCard } from '@/features/billing/components/PropertyPlansCard';
 import { useTranslation } from '@/hooks/useTranslation';
 import { usePermissions } from '@/features/auth/hooks/usePermissions';
 
@@ -269,7 +270,8 @@ export function BillingPage() {
     if (canStartCheckout && onboardingStatus) {
       try {
         const checkout = await startOnboardingCheckoutMutation.mutateAsync({
-          planCode: onboardingStatus.selectedPlanCode,
+          // Plans are chosen per hotel (see the hotels card); checkout bills what each hotel uses.
+          planCode: null,
           billingCycle: onboardingStatus.selectedBillingCycle,
           successUrl: BILLING_SUCCESS_URL,
           cancelUrl: BILLING_CANCEL_URL,
@@ -571,6 +573,8 @@ export function BillingPage() {
           )}
         </CardContent>
       </Card>
+
+      <PropertyPlansCard canManage={canManageBilling} />
 
       <Card className="border-slate-200">
         <CardHeader>

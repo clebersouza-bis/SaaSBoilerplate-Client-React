@@ -2,6 +2,10 @@ import { AxiosError } from 'axios';
 import api from '@/lib/api/client';
 import type {
   BillingActionResponse,
+  BillingPlanOption,
+  ChangePropertyPlanRequest,
+  PropertyBillingOverview,
+  PropertyPlanChangeResult,
   BillingHistoryItem,
   BillingOnboardingStatus,
   CancelSubscriptionRequest,
@@ -17,6 +21,12 @@ import type {
   SubscriptionLifecycle,
   SubscriptionSnapshot,
 } from './types';
+
+// Per-hotel endpoints answer with the ApiResponse envelope ({ success, data }).
+interface Envelope<T> {
+  success: boolean;
+  data: T;
+}
 
 export const billingApi = {
   getOnboardingStatus: async (): Promise<BillingOnboardingStatus> => {
@@ -116,8 +126,32 @@ export const billingApi = {
     return data;
   },
 
-  getFeatureAccess: async (featureCode: string): Promise<FeatureAccess> => {
-    const { data } = await api.get<FeatureAccess>(`/billing/features/${featureCode}`);
+  getFeatureAccess: async (featureCode: string, propertyId?: string): Promise<FeatureAccess> => {
+    const { data } = await api.get<FeatureAccess>(`/billing/features/${featureCode}`, {
+      params: propertyId ? { propertyId } : undefined,
+    });
     return data;
+  },
+
+  getPropertyBilling: async (): Promise<PropertyBillingOverview> => {
+    const { data } = await api.get<Envelope<PropertyBillingOverview>>('/billing/properties');
+    return data.data;
+  },
+
+  getPlanOptions: async (): Promise<BillingPlanOption[]> => {
+    const { data } = await api.get<Envelope<BillingPlanOption[]>>('/billing/properties/plan-options');
+    return data.data ?? [];
+  },
+
+  changePropertyPlan: async (
+    propertyId: string,
+    payload: ChangePropertyPlanRequest,
+  ): Promise<PropertyPlanChangeResult[]> => {
+    const { data } = await api.put<Envelope<PropertyPlanChangeResult[]>>(`/billing/properties/${propertyId}/plan`, payload);
+    return data.data ?? [];
+  },
+
+  setContractedRooms: async (propertyId: string, rooms: number): Promise<void> => {
+    await api.put(`/billing/properties/${propertyId}/contracted-rooms`, { rooms });
   },
 };

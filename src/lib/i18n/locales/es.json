@@ -1035,6 +1035,44 @@
         "date": "Fecha",
         "amount": "Importe"
       }
+    },
+    "properties": {
+      "title": "Hoteles y planes",
+      "subtitle": "Un contrato, una factura. Cada hotel elige su propio plan y se cobra por habitación.",
+      "overage": {
+        "autoExpand": "Las habitaciones por encima de lo contratado se suman al cobro automáticamente (prorrateado).",
+        "block": "El número de habitaciones contratadas es un límite: amplía el contrato antes de crear más habitaciones."
+      },
+      "cycle": {
+        "monthly": "mes",
+        "yearly": "año"
+      },
+      "syncPending": "Sincronizando con la facturación…",
+      "estimatedTotal": "Estimado por {{cycle}}",
+      "billedRoomsTotal_one": "{{count}} habitación cobrada",
+      "billedRoomsTotal_other": "{{count}} habitaciones cobradas",
+      "empty": "Aún no hay hoteles. Crea uno en Configuración del hotel para empezar a cobrarlo.",
+      "columns": {
+        "hotel": "Hotel",
+        "plan": "Plan",
+        "activeRooms": "Habitaciones activas",
+        "contractedRooms": "Contratadas",
+        "billedRooms": "Cobradas",
+        "amount": "Por {{cycle}}"
+      },
+      "inactive": "Inactivo (no se cobra)",
+      "pendingChange": "Cambia a {{plan}} el {{date}}",
+      "perRoom": "{{price}} por habitación",
+      "planChanged": "Plan actualizado para {{hotel}}",
+      "planScheduled": "{{plan}} empieza el {{date}}, en la próxima renovación.",
+      "contractedSaved": "Habitaciones contratadas actualizadas para {{hotel}}",
+      "confirm": {
+        "title": "¿Cambiar el plan de {{hotel}}?",
+        "trial": "Aún estás en el período de prueba: el cambio se aplica de inmediato.",
+        "upgrade": "La mejora se aplica ahora. La diferencia del resto del período actual se suma a la próxima factura.",
+        "downgrade": "El hotel mantiene su plan actual hasta el final del período ya pagado y luego cambia. No se emite crédito.",
+        "action": "Cambiar plan"
+      }
     }
   },
   "subscription": {

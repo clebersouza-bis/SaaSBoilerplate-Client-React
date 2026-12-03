@@ -124,3 +124,61 @@ export interface SubscriptionLifecycle {
   cancelAtUtc: string | null;
   gracePeriodEndsUtc: string | null;
 }
+
+// ------------------------------------------------------------------ per-hotel plans
+
+export type RoomOverageMode = 'AutoExpand' | 'Block';
+
+export interface PropertyBilling {
+  propertyId: string;
+  propertyName: string;
+  propertyActive: boolean;
+  planCode: string;
+  planName: string;
+  unitAmountCents: number;
+  currency: string;
+  contractedRooms: number;
+  activeRooms: number;
+  billedRooms: number;
+  estimatedAmountCents: number;
+  pendingPlanCode: string | null;
+  pendingPlanName: string | null;
+  pendingEffectiveAtUtc: string | null;
+  lastSyncedAtUtc: string | null;
+}
+
+export interface PropertyBillingOverview {
+  billingCycle: 'monthly' | 'yearly' | string;
+  currency: string;
+  roomOverageMode: RoomOverageMode | string;
+  hasProviderSubscription: boolean;
+  syncPending: boolean;
+  totalBilledRooms: number;
+  estimatedTotalCents: number;
+  properties: PropertyBilling[];
+}
+
+export interface BillingPlanOption {
+  planCode: string;
+  planName: string;
+  unitAmountCents: number;
+  currency: string;
+  billingCycle: string;
+}
+
+export type PlanEffectiveMode = 'immediate' | 'next_cycle';
+
+export interface ChangePropertyPlanRequest {
+  planCode: string;
+  effectiveMode?: PlanEffectiveMode | null;
+  notes?: string | null;
+}
+
+export interface PropertyPlanChangeResult {
+  propertyId: string;
+  fromPlanCode: string;
+  toPlanCode: string;
+  changeType: 'upgrade' | 'downgrade' | string;
+  effectiveMode: PlanEffectiveMode | string;
+  effectiveAtUtc: string;
+}
