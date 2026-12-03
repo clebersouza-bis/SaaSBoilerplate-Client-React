@@ -5,6 +5,7 @@ import type {
   BillingActionResponse,
   CancelSubscriptionRequest,
   ChangePlanRequest,
+  ChangePropertyPlanRequest,
   CreateCheckoutSessionRequest,
   CreatePortalSessionRequest,
   PauseSubscriptionRequest,
@@ -18,6 +19,8 @@ export const BILLING_QUERY_KEYS = {
   lifecycle: ['billing', 'lifecycle'] as const,
   history: ['billing', 'history'] as const,
   featureAccess: (featureCode: string) => ['billing', 'feature-access', featureCode] as const,
+  properties: ['billing', 'properties'] as const,
+  planOptions: ['billing', 'plan-options'] as const,
 };
 
 function useInvalidateBillingQueries() {
@@ -29,6 +32,7 @@ function useInvalidateBillingQueries() {
       queryClient.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.subscription }),
       queryClient.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.lifecycle }),
       queryClient.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.history }),
+      queryClient.invalidateQueries({ queryKey: BILLING_QUERY_KEYS.properties }),
     ]);
 }
 
@@ -147,4 +151,52 @@ export function useUnpauseSubscription() {
 
 export function useReactivateSubscription() {
   return useBillingActionMutation(() => billingApi.reactivate());
+}
+
+// ------------------------------------------------------------------ per-hotel plans
+
+export function usePropertyBilling(enabled = true) {
+  return useQuery({
+    queryKey: BILLING_QUERY_KEYS.properties,
+    queryFn: billingApi.getPropertyBilling,
+    enabled,
+    retry: (failureCount, error) => {
+      if (error instanceof AxiosError && (error.response?.status === 402 || error.response?.status === 404)) {
+        return false;
+      }
+
+      return failureCount < 1;
+    },
+    // Billed rooms are reconciled in the background; refresh while a sync is pending.
+    refetchInterval: (query) => (query.state.data?.syncPending ? 5000 : false),
+  });
+}
+
+export function useBillingPlanOptions(enabled = true) {
+  return useQuery({
+    queryKey: BILLING_QUERY_KEYS.planOptions,
+    queryFn: billingApi.getPlanOptions,
+    enabled,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useChangePropertyPlan() {
+  const invalidateBillingQueries = useInvalidateBillingQueries();
+
+  return useMutation({
+    mutationFn: ({ propertyId, payload }: { propertyId: string; payload: ChangePropertyPlanRequest }) =>
+      billingApi.changePropertyPlan(propertyId, payload),
+    onSuccess: invalidateBillingQueries,
+  });
+}
+
+export function useSetContractedRooms() {
+  const invalidateBillingQueries = useInvalidateBillingQueries();
+
+  return useMutation({
+    mutationFn: ({ propertyId, rooms }: { propertyId: string; rooms: number }) =>
+      billingApi.setContractedRooms(propertyId, rooms),
+    onSuccess: invalidateBillingQueries,
+  });
 }

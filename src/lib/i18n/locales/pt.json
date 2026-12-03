@@ -1035,6 +1035,44 @@
         "date": "Data",
         "amount": "Valor"
       }
+    },
+    "properties": {
+      "title": "Hotéis e planos",
+      "subtitle": "Um contrato, uma fatura. Cada hotel escolhe o próprio plano e é cobrado por quarto.",
+      "overage": {
+        "autoExpand": "Quartos acima do contratado entram na cobrança automaticamente (proporcional).",
+        "block": "O número de quartos contratados é um limite: aumente o contrato antes de cadastrar mais quartos."
+      },
+      "cycle": {
+        "monthly": "mês",
+        "yearly": "ano"
+      },
+      "syncPending": "Sincronizando com a cobrança…",
+      "estimatedTotal": "Estimativa por {{cycle}}",
+      "billedRoomsTotal_one": "{{count}} quarto cobrado",
+      "billedRoomsTotal_other": "{{count}} quartos cobrados",
+      "empty": "Nenhum hotel ainda. Cadastre um em Configuração do hotel para começar a cobrá-lo.",
+      "columns": {
+        "hotel": "Hotel",
+        "plan": "Plano",
+        "activeRooms": "Quartos ativos",
+        "contractedRooms": "Contratados",
+        "billedRooms": "Cobrados",
+        "amount": "Por {{cycle}}"
+      },
+      "inactive": "Inativo (não cobrado)",
+      "pendingChange": "Muda para {{plan}} em {{date}}",
+      "perRoom": "{{price}} por quarto",
+      "planChanged": "Plano atualizado para {{hotel}}",
+      "planScheduled": "{{plan}} começa em {{date}}, na próxima renovação.",
+      "contractedSaved": "Quartos contratados atualizados para {{hotel}}",
+      "confirm": {
+        "title": "Mudar o plano de {{hotel}}?",
+        "trial": "Você ainda está no período de teste: a mudança vale na hora.",
+        "upgrade": "O upgrade vale agora. A diferença do restante do período atual entra na próxima fatura.",
+        "downgrade": "O hotel mantém o plano atual até o fim do período já pago e depois muda. Não há crédito.",
+        "action": "Mudar plano"
+      }
     }
   },
   "subscription": {
