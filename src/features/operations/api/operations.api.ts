@@ -1,6 +1,12 @@
 import api from '@/lib/api/client';
 import type {
   AssignTicketRequest,
+  AutoAssignResultDto,
+  GeneratePlanResultDto,
+  HousekeepingAction,
+  HousekeepingAttendantDto,
+  HousekeepingBoardDto,
+  HousekeepingTaskDto,
   CreateTicketRequest,
   DepartmentDto,
   DepartmentMemberDto,
@@ -170,6 +176,24 @@ export const ticketsApi = {
   comment: (propertyId: string, id: string, message: string, isInternal: boolean) =>
     post(`${p(propertyId)}/tickets/${id}/comments`, { message, isInternal }),
   remove: (propertyId: string, id: string) => del(`${p(propertyId)}/tickets/${id}`),
+};
+
+export const housekeepingApi = {
+  board: (propertyId: string, date?: string) =>
+    get<HousekeepingBoardDto>(`${p(propertyId)}/housekeeping/board`, clean({ date })),
+  myTasks: (propertyId: string) => get<HousekeepingTaskDto[]>(`${p(propertyId)}/housekeeping/my-tasks`),
+  attendants: (propertyId: string) => get<HousekeepingAttendantDto[]>(`${p(propertyId)}/housekeeping/attendants`),
+  generate: (propertyId: string) => post<GeneratePlanResultDto>(`${p(propertyId)}/housekeeping/plan`, {}),
+  autoAssign: (propertyId: string, attendantUserIds: string[], rebalanceAll: boolean) =>
+    post<AutoAssignResultDto>(`${p(propertyId)}/housekeeping/plan/auto-assign`, { attendantUserIds, rebalanceAll }),
+  assign: (propertyId: string, taskId: string, userId: string | null) =>
+    post(`${p(propertyId)}/housekeeping/tasks/${taskId}/assign`, { userId }),
+  act: (propertyId: string, taskId: string, action: HousekeepingAction) =>
+    post(`${p(propertyId)}/housekeeping/tasks/${taskId}/${action}`),
+  skip: (propertyId: string, taskId: string, reason: string) =>
+    post(`${p(propertyId)}/housekeeping/tasks/${taskId}/skip`, { reason }),
+  inspect: (propertyId: string, taskId: string, passed: boolean, note?: string | null) =>
+    post(`${p(propertyId)}/housekeeping/tasks/${taskId}/inspect`, { passed, note: note || null }),
 };
 
 export interface TenantUserOption {

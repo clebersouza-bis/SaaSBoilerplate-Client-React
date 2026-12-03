@@ -336,7 +336,8 @@
     "admin": "Painel Admin",
     "tickets": "Chamados",
     "rooms": "Quadro de quartos",
-    "hotelSetup": "Configuração do hotel"
+    "hotelSetup": "Configuração do hotel",
+    "housekeeping": "Governança"
   },
   "tenant": {
     "switchTenant": "Trocar Empresa",
@@ -1546,6 +1547,81 @@
         "slaHint": "Prazo contado a partir da abertura do chamado.",
         "guestFacing": "Hóspede pode pedir"
       }
+    },
+    "housekeeping": {
+      "title": "Governança",
+      "subtitle": "Plano de limpeza de {{date}}",
+      "tabs": {
+        "plan": "Plano do dia",
+        "mine": "Minha rota",
+        "inspection": "Vistoria"
+      },
+      "priority": "Prioridade (chegada hoje ou retrabalho)",
+      "unassigned": "Sem camareira",
+      "rework": "Refazer: {{note}}",
+      "skippedBecause": "Pulado: {{reason}}",
+      "status": {
+        "Pending": "A limpar",
+        "InProgress": "Limpando",
+        "Cleaned": "Limpo",
+        "Inspected": "Vistoriado",
+        "Skipped": "Pulado"
+      },
+      "type": {
+        "Departure": "Saída",
+        "Stayover": "Permanência",
+        "Vacant": "Vago sujo"
+      },
+      "actions": {
+        "start": "Iniciar",
+        "complete": "Concluir",
+        "skip": "Pular",
+        "resume": "Retomar",
+        "pass": "Aprovar",
+        "fail": "Reprovar"
+      },
+      "skipDialog": {
+        "title": "Pular o quarto {{room}}",
+        "placeholder": "Por que não dá para limpar agora?",
+        "dnd": "Não perturbe",
+        "refused": "Hóspede recusou o serviço",
+        "guestInside": "Hóspede no quarto"
+      },
+      "failDialog": {
+        "title": "Reprovar o quarto {{room}}",
+        "description": "O quarto volta para a mesma camareira, no topo da rota.",
+        "placeholder": "O que precisa ser refeito?"
+      },
+      "autoAssign": {
+        "title": "Distribuir quartos",
+        "description": "Escolha quem trabalha hoje. Os quartos são divididos pelo tempo de limpeza, mantendo cada camareira no mesmo trecho do hotel.",
+        "noAttendants": "Nenhum usuário disponível. Cadastre a equipe no setor Governança (HK).",
+        "supervisor": "Supervisora",
+        "rebalance": "Redistribuir tudo",
+        "rebalanceHint": "Também move quartos já atribuídos que ninguém começou.",
+        "confirm": "Distribuir entre {{count}}",
+        "done": "{{count}} quarto(s) distribuído(s)."
+      },
+      "generated": "Plano atualizado: {{created}} novo(s), {{updated}} ajustado(s).",
+      "generate": "Gerar plano do dia",
+      "regenerate": "Atualizar plano",
+      "distribute": "Distribuir quartos",
+      "emptyPlanner": "Nenhum plano para hoje. Gere o plano: o ELYON lê saídas, permanências e quartos sujos e calcula o tempo de cada limpeza.",
+      "empty": "A governança ainda não montou o plano de hoje.",
+      "remaining": "Tempo restante",
+      "ofTotal": "de {{total}} no dia",
+      "roomsDone": "{{done}} de {{total}} quartos",
+      "columns": {
+        "room": "Quarto",
+        "type": "Limpeza",
+        "status": "Status",
+        "minutes": "Tempo",
+        "attendant": "Camareira"
+      },
+      "reworkCount": "retrabalho ×{{count}}",
+      "mineEmpty": "Nenhum quarto na sua rota hoje.",
+      "finished": "Finalizados",
+      "inspectionEmpty": "Nenhum quarto aguardando vistoria."
     }
   }
 }

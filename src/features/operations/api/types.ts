@@ -330,3 +330,85 @@ export interface AssignTicketRequest {
 }
 
 export type TicketTransition = 'start' | 'hold' | 'complete' | 'cancel' | 'reopen';
+
+// ---- Daily housekeeping (ELYON/src/Application/DTOs/Operations/HousekeepingDtos.cs)
+
+export const CLEANING_TYPES = ['Departure', 'Stayover', 'Vacant'] as const;
+export type CleaningType = (typeof CLEANING_TYPES)[number];
+
+export const HOUSEKEEPING_TASK_STATUSES = ['Pending', 'InProgress', 'Cleaned', 'Inspected', 'Skipped'] as const;
+export type HousekeepingTaskStatus = (typeof HOUSEKEEPING_TASK_STATUSES)[number];
+
+export interface HousekeepingTaskDto {
+  id: string;
+  roomId: string;
+  roomNumber: string;
+  floor: string | null;
+  roomTypeName: string | null;
+  occupancyStatus: RoomOccupancyStatus;
+  roomHousekeepingStatus: RoomHousekeepingStatus;
+  doNotDisturb: boolean;
+  cleaningType: CleaningType;
+  status: HousekeepingTaskStatus;
+  isPriority: boolean;
+  estimatedMinutes: number;
+  assignedToUserId: string | null;
+  assignedToName: string | null;
+  sequence: number;
+  startedAt: string | null;
+  cleanedAt: string | null;
+  inspectedAt: string | null;
+  inspectionNote: string | null;
+  reworkCount: number;
+  skipReason: string | null;
+}
+
+export interface AttendantLoadDto {
+  userId: string;
+  name: string;
+  tasks: number;
+  minutes: number;
+  done: number;
+  remainingMinutes: number;
+}
+
+export interface HousekeepingTotalsDto {
+  total: number;
+  pending: number;
+  inProgress: number;
+  cleaned: number;
+  inspected: number;
+  skipped: number;
+  unassigned: number;
+  totalMinutes: number;
+  remainingMinutes: number;
+}
+
+export interface HousekeepingBoardDto {
+  businessDate: string;
+  today: string;
+  timeZone: string;
+  totals: HousekeepingTotalsDto;
+  attendants: AttendantLoadDto[];
+  tasks: HousekeepingTaskDto[];
+}
+
+export interface HousekeepingAttendantDto {
+  userId: string;
+  name: string;
+  email: string;
+  isSupervisor: boolean;
+}
+
+export interface GeneratePlanResultDto {
+  businessDate: string;
+  created: number;
+  updated: number;
+}
+
+export interface AutoAssignResultDto {
+  assigned: number;
+  attendants: AttendantLoadDto[];
+}
+
+export type HousekeepingAction = 'start' | 'complete' | 'resume';

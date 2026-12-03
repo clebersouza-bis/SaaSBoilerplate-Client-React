@@ -336,7 +336,8 @@
     "admin": "Admin Panel",
     "tickets": "Tickets",
     "rooms": "Room board",
-    "hotelSetup": "Hotel setup"
+    "hotelSetup": "Hotel setup",
+    "housekeeping": "Housekeeping"
   },
   "tenant": {
     "switchTenant": "Switch Company",
@@ -1546,6 +1547,81 @@
         "slaHint": "Deadline counted from ticket creation.",
         "guestFacing": "Guest can request"
       }
+    },
+    "housekeeping": {
+      "title": "Housekeeping",
+      "subtitle": "Cleaning plan for {{date}}",
+      "tabs": {
+        "plan": "Daily plan",
+        "mine": "My route",
+        "inspection": "Inspection"
+      },
+      "priority": "Priority (arrival today or rework)",
+      "unassigned": "Unassigned",
+      "rework": "Redo: {{note}}",
+      "skippedBecause": "Skipped: {{reason}}",
+      "status": {
+        "Pending": "To clean",
+        "InProgress": "Cleaning",
+        "Cleaned": "Clean",
+        "Inspected": "Inspected",
+        "Skipped": "Skipped"
+      },
+      "type": {
+        "Departure": "Departure",
+        "Stayover": "Stayover",
+        "Vacant": "Vacant dirty"
+      },
+      "actions": {
+        "start": "Start",
+        "complete": "Done",
+        "skip": "Skip",
+        "resume": "Resume",
+        "pass": "Pass",
+        "fail": "Fail"
+      },
+      "skipDialog": {
+        "title": "Skip room {{room}}",
+        "placeholder": "Why can't it be cleaned now?",
+        "dnd": "Do not disturb",
+        "refused": "Guest declined service",
+        "guestInside": "Guest in room"
+      },
+      "failDialog": {
+        "title": "Fail room {{room}}",
+        "description": "The room goes back to the same attendant, at the top of the route.",
+        "placeholder": "What needs to be redone?"
+      },
+      "autoAssign": {
+        "title": "Distribute rooms",
+        "description": "Pick who works today. Rooms are split by cleaning time, keeping each attendant on one stretch of the hotel.",
+        "noAttendants": "No users available. Add the team to the Housekeeping (HK) department.",
+        "supervisor": "Supervisor",
+        "rebalance": "Redistribute everything",
+        "rebalanceHint": "Also moves assigned rooms nobody has started.",
+        "confirm": "Split between {{count}}",
+        "done": "{{count}} room(s) assigned."
+      },
+      "generated": "Plan updated: {{created}} new, {{updated}} adjusted.",
+      "generate": "Build today's plan",
+      "regenerate": "Refresh plan",
+      "distribute": "Distribute rooms",
+      "emptyPlanner": "No plan for today yet. Build it: ELYON reads departures, stayovers and dirty rooms and works out how long each clean takes.",
+      "empty": "Housekeeping hasn't built today's plan yet.",
+      "remaining": "Time left",
+      "ofTotal": "of {{total}} today",
+      "roomsDone": "{{done}} of {{total}} rooms",
+      "columns": {
+        "room": "Room",
+        "type": "Clean",
+        "status": "Status",
+        "minutes": "Time",
+        "attendant": "Attendant"
+      },
+      "reworkCount": "rework ×{{count}}",
+      "mineEmpty": "No rooms on your route today.",
+      "finished": "Finished",
+      "inspectionEmpty": "No rooms waiting for inspection."
     }
   }
 }

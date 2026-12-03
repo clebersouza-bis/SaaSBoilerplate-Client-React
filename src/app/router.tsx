@@ -64,6 +64,11 @@ const RoomBoardPage = React.lazy(() =>
     default: module.RoomBoardPage,
   }))
 );
+const HousekeepingPage = React.lazy(() =>
+  import('@/features/operations/components/housekeeping/HousekeepingPage').then((module) => ({
+    default: module.HousekeepingPage,
+  }))
+);
 const PropertySetupPage = React.lazy(() =>
   import('@/features/operations/components/setup/PropertySetupPage').then((module) => ({
     default: module.PropertySetupPage,
@@ -184,6 +189,12 @@ const roomBoardRoute = createRoute({
   component: () => renderProtected(RoomBoardPage, ['properties.read']),
 });
 
+const housekeepingRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/operations/housekeeping',
+  component: () => renderProtected(HousekeepingPage, ['housekeeping.read']),
+});
+
 const propertySetupRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/operations/setup',
@@ -219,6 +230,7 @@ const routeTree = rootRoute.addChildren([
   customerDetailsRoute,
   ticketsRoute,
   roomBoardRoute,
+  housekeepingRoute,
   propertySetupRoute,
   forgotPasswordRoute,
   resetPasswordRoute,

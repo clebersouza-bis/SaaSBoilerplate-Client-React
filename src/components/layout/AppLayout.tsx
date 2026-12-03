@@ -22,7 +22,7 @@ import { usePermissions } from '@/features/auth/hooks/usePermissions';
 import { ThemeToggle } from './ThemeToggle';
 import { UserMenu } from './UserMenu';
 import { useTranslation } from '@/hooks/useTranslation';
-import { Building2 } from 'lucide-react';
+import { Building2, Sparkles } from 'lucide-react';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -54,6 +54,13 @@ export function AppLayout({ children }: AppLayoutProps) {
       to: '/operations/rooms',
       icon: LayoutGrid,
       permission: 'properties.read',
+      badge: null
+    },
+    {
+      label: t('navigation.housekeeping'),
+      to: '/operations/housekeeping',
+      icon: Sparkles,
+      permission: 'housekeeping.read',
       badge: null
     },
     {

@@ -336,7 +336,8 @@
     "admin": "Panel de Administración",
     "tickets": "Tickets",
     "rooms": "Tablero de habitaciones",
-    "hotelSetup": "Configuración del hotel"
+    "hotelSetup": "Configuración del hotel",
+    "housekeeping": "Ama de llaves"
   },
   "tenant": {
     "switchTenant": "Cambiar Compañía",
@@ -1546,6 +1547,81 @@
         "slaHint": "Plazo contado desde la creación del ticket.",
         "guestFacing": "El huésped puede pedirlo"
       }
+    },
+    "housekeeping": {
+      "title": "Ama de llaves",
+      "subtitle": "Plan de limpieza del {{date}}",
+      "tabs": {
+        "plan": "Plan del día",
+        "mine": "Mi ruta",
+        "inspection": "Inspección"
+      },
+      "priority": "Prioridad (llegada hoy o retrabajo)",
+      "unassigned": "Sin camarera",
+      "rework": "Rehacer: {{note}}",
+      "skippedBecause": "Omitida: {{reason}}",
+      "status": {
+        "Pending": "Por limpiar",
+        "InProgress": "Limpiando",
+        "Cleaned": "Limpia",
+        "Inspected": "Inspeccionada",
+        "Skipped": "Omitida"
+      },
+      "type": {
+        "Departure": "Salida",
+        "Stayover": "Continuación",
+        "Vacant": "Vacía sucia"
+      },
+      "actions": {
+        "start": "Iniciar",
+        "complete": "Terminar",
+        "skip": "Omitir",
+        "resume": "Retomar",
+        "pass": "Aprobar",
+        "fail": "Rechazar"
+      },
+      "skipDialog": {
+        "title": "Omitir la habitación {{room}}",
+        "placeholder": "¿Por qué no se puede limpiar ahora?",
+        "dnd": "No molestar",
+        "refused": "Huésped rechazó el servicio",
+        "guestInside": "Huésped en la habitación"
+      },
+      "failDialog": {
+        "title": "Rechazar la habitación {{room}}",
+        "description": "La habitación vuelve a la misma camarera, al inicio de la ruta.",
+        "placeholder": "¿Qué hay que rehacer?"
+      },
+      "autoAssign": {
+        "title": "Distribuir habitaciones",
+        "description": "Elige quién trabaja hoy. Las habitaciones se reparten por tiempo de limpieza, manteniendo a cada camarera en un mismo tramo del hotel.",
+        "noAttendants": "No hay usuarios disponibles. Agrega el equipo al departamento Ama de llaves (HK).",
+        "supervisor": "Supervisora",
+        "rebalance": "Redistribuir todo",
+        "rebalanceHint": "También mueve habitaciones asignadas que nadie empezó.",
+        "confirm": "Repartir entre {{count}}",
+        "done": "{{count}} habitación(es) asignada(s)."
+      },
+      "generated": "Plan actualizado: {{created}} nueva(s), {{updated}} ajustada(s).",
+      "generate": "Generar plan del día",
+      "regenerate": "Actualizar plan",
+      "distribute": "Distribuir habitaciones",
+      "emptyPlanner": "Todavía no hay plan para hoy. Genéralo: ELYON lee salidas, continuaciones y habitaciones sucias y calcula el tiempo de cada limpieza.",
+      "empty": "Ama de llaves aún no armó el plan de hoy.",
+      "remaining": "Tiempo restante",
+      "ofTotal": "de {{total}} en el día",
+      "roomsDone": "{{done}} de {{total}} habitaciones",
+      "columns": {
+        "room": "Habitación",
+        "type": "Limpieza",
+        "status": "Estado",
+        "minutes": "Tiempo",
+        "attendant": "Camarera"
+      },
+      "reworkCount": "retrabajo ×{{count}}",
+      "mineEmpty": "No hay habitaciones en tu ruta hoy.",
+      "finished": "Terminadas",
+      "inspectionEmpty": "No hay habitaciones esperando inspección."
     }
   }
 }
