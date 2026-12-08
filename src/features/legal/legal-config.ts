@@ -1,6 +1,6 @@
 /**
- * Company facts used by the Terms of Service and Privacy Policy. The bracketed values must be
- * filled in (and both documents reviewed by a US attorney) before the public launch.
+ * Company facts used by the Terms of Service and Privacy Policy. Fill in the bracketed values
+ * before the public launch.
  */
 export const LEGAL = {
   product: 'ELYON',
