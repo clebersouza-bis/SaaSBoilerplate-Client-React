@@ -11,7 +11,10 @@ import {
   Bell,
   Search,
   Menu,
-  X
+  X,
+  ClipboardList,
+  LayoutGrid,
+  Settings2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,7 +22,7 @@ import { usePermissions } from '@/features/auth/hooks/usePermissions';
 import { ThemeToggle } from './ThemeToggle';
 import { UserMenu } from './UserMenu';
 import { useTranslation } from '@/hooks/useTranslation';
-import { Building2 } from 'lucide-react';
+import { Building2, Sparkles } from 'lucide-react';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -37,6 +40,34 @@ export function AppLayout({ children }: AppLayoutProps) {
       to: '/',
       icon: Home,
       permission: 'dashboard.view',
+      badge: null
+    },
+    {
+      label: t('navigation.tickets'),
+      to: '/operations/tickets',
+      icon: ClipboardList,
+      permission: 'tickets.read',
+      badge: null
+    },
+    {
+      label: t('navigation.rooms'),
+      to: '/operations/rooms',
+      icon: LayoutGrid,
+      permission: 'properties.read',
+      badge: null
+    },
+    {
+      label: t('navigation.housekeeping'),
+      to: '/operations/housekeeping',
+      icon: Sparkles,
+      permission: 'housekeeping.read',
+      badge: null
+    },
+    {
+      label: t('navigation.hotelSetup'),
+      to: '/operations/setup',
+      icon: Settings2,
+      permission: 'properties.update',
       badge: null
     },
     {

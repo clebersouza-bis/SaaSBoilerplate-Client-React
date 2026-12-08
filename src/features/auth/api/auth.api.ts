@@ -110,6 +110,7 @@ export const register = async (data: RegisterUserRequest): Promise<RegisterUserR
       billingCycle: data.billingCycle,
       quantity: data.quantity,
       discount: data.discount,
+      timeZone: data.timeZone,
     });
 
     return response.data;

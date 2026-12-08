@@ -114,7 +114,9 @@ export function RegisterForm() {
         name: formData.name || undefined,
         company: formData.company,
         language: language,
-        quantity: 1, 
+        quantity: 1,
+        // First hotel is created with the account; use the browser's zone for its local times.
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
 
       setSuccess(true);

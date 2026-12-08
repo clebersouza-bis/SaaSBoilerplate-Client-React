@@ -54,6 +54,26 @@ const CustomerDetailsPage = React.lazy(() =>
     default: module.CustomerDetailsPage,
   }))
 );
+const TicketsPage = React.lazy(() =>
+  import('@/features/operations/components/tickets/TicketsPage').then((module) => ({
+    default: module.TicketsPage,
+  }))
+);
+const RoomBoardPage = React.lazy(() =>
+  import('@/features/operations/components/rooms/RoomBoardPage').then((module) => ({
+    default: module.RoomBoardPage,
+  }))
+);
+const HousekeepingPage = React.lazy(() =>
+  import('@/features/operations/components/housekeeping/HousekeepingPage').then((module) => ({
+    default: module.HousekeepingPage,
+  }))
+);
+const PropertySetupPage = React.lazy(() =>
+  import('@/features/operations/components/setup/PropertySetupPage').then((module) => ({
+    default: module.PropertySetupPage,
+  }))
+);
 const SettingsPage = React.lazy(() =>
   import('@/features/settings/components/SettingsPage').then((module) => ({
     default: module.SettingsPage,
@@ -157,6 +177,30 @@ const customerDetailsRoute = createRoute({
   component: () => renderProtected(CustomerDetailsPage, ['customers.read']),
 });
 
+const ticketsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/operations/tickets',
+  component: () => renderProtected(TicketsPage, ['tickets.read']),
+});
+
+const roomBoardRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/operations/rooms',
+  component: () => renderProtected(RoomBoardPage, ['properties.read']),
+});
+
+const housekeepingRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/operations/housekeeping',
+  component: () => renderProtected(HousekeepingPage, ['housekeeping.read']),
+});
+
+const propertySetupRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/operations/setup',
+  component: () => renderProtected(PropertySetupPage, ['properties.read']),
+});
+
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/settings',
@@ -184,6 +228,10 @@ const routeTree = rootRoute.addChildren([
   dashboardRoute,
   customersRoute,
   customerDetailsRoute,
+  ticketsRoute,
+  roomBoardRoute,
+  housekeepingRoute,
+  propertySetupRoute,
   forgotPasswordRoute,
   resetPasswordRoute,
   settingsRoute,

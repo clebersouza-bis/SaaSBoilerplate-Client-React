@@ -52,6 +52,8 @@ export interface RegisterUserRequest {
   billingCycle?: string;
   quantity: number;
   discount?: number;
+  /** IANA time zone of the first hotel created with the account. */
+  timeZone?: string;
 }
 
 // Matches the backend's ApiResponse<Result> envelope for POST /auth/register.

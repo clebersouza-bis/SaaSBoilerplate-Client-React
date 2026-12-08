@@ -333,7 +333,11 @@
     "settings": "Configuración",
     "profile": "Perfil",
     "notifications": "Notificaciones",
-    "admin": "Panel de Administración"
+    "admin": "Panel de Administración",
+    "tickets": "Tickets",
+    "rooms": "Tablero de habitaciones",
+    "hotelSetup": "Configuración del hotel",
+    "housekeeping": "Ama de llaves"
   },
   "tenant": {
     "switchTenant": "Cambiar Compañía",
@@ -1032,6 +1036,44 @@
         "date": "Fecha",
         "amount": "Importe"
       }
+    },
+    "properties": {
+      "title": "Hoteles y planes",
+      "subtitle": "Un contrato, una factura. Cada hotel elige su propio plan y se cobra por habitación.",
+      "overage": {
+        "autoExpand": "Las habitaciones por encima de lo contratado se suman al cobro automáticamente (prorrateado).",
+        "block": "El número de habitaciones contratadas es un límite: amplía el contrato antes de crear más habitaciones."
+      },
+      "cycle": {
+        "monthly": "mes",
+        "yearly": "año"
+      },
+      "syncPending": "Sincronizando con la facturación…",
+      "estimatedTotal": "Estimado por {{cycle}}",
+      "billedRoomsTotal_one": "{{count}} habitación cobrada",
+      "billedRoomsTotal_other": "{{count}} habitaciones cobradas",
+      "empty": "Aún no hay hoteles. Crea uno en Configuración del hotel para empezar a cobrarlo.",
+      "columns": {
+        "hotel": "Hotel",
+        "plan": "Plan",
+        "activeRooms": "Habitaciones activas",
+        "contractedRooms": "Contratadas",
+        "billedRooms": "Cobradas",
+        "amount": "Por {{cycle}}"
+      },
+      "inactive": "Inactivo (no se cobra)",
+      "pendingChange": "Cambia a {{plan}} el {{date}}",
+      "perRoom": "{{price}} por habitación",
+      "planChanged": "Plan actualizado para {{hotel}}",
+      "planScheduled": "{{plan}} empieza el {{date}}, en la próxima renovación.",
+      "contractedSaved": "Habitaciones contratadas actualizadas para {{hotel}}",
+      "confirm": {
+        "title": "¿Cambiar el plan de {{hotel}}?",
+        "trial": "Aún estás en el período de prueba: el cambio se aplica de inmediato.",
+        "upgrade": "La mejora se aplica ahora. La diferencia del resto del período actual se suma a la próxima factura.",
+        "downgrade": "El hotel mantiene su plan actual hasta el final del período ya pagado y luego cambia. No se emite crédito.",
+        "action": "Cambiar plan"
+      }
     }
   },
   "subscription": {
@@ -1172,5 +1214,414 @@
   },
   "footer": {
     "dataBasedOnApi": "Datos actualizados a las {timestamp} desde la API"
+  },
+  "operations": {
+    "enums": {
+      "housekeeping": {
+        "Dirty": "Sucia",
+        "InProgress": "En limpieza",
+        "Clean": "Limpia",
+        "Inspected": "Inspeccionada"
+      },
+      "occupancy": {
+        "Vacant": "Libre",
+        "Occupied": "Ocupada",
+        "DueOut": "Salida hoy",
+        "DueIn": "Llegada hoy"
+      },
+      "locationType": {
+        "PublicArea": "Área pública",
+        "BackOfHouse": "Área interna",
+        "Outdoor": "Exterior",
+        "Facility": "Instalación",
+        "Other": "Otro"
+      },
+      "ticketPriority": {
+        "Low": "Baja",
+        "Normal": "Normal",
+        "High": "Alta",
+        "Urgent": "Urgente"
+      },
+      "ticketSource": {
+        "Staff": "Personal",
+        "Phone": "Teléfono",
+        "GuestMessaging": "Mensaje del huésped",
+        "Pms": "PMS",
+        "Ai": "IA",
+        "Inspection": "Inspección"
+      },
+      "ticketStatus": {
+        "Open": "Abierto",
+        "InProgress": "En curso",
+        "OnHold": "En espera",
+        "Done": "Completado",
+        "Cancelled": "Cancelado"
+      },
+      "ticketType": {
+        "Housekeeping": "Ama de llaves",
+        "Maintenance": "Mantenimiento",
+        "GuestRequest": "Solicitud del huésped",
+        "Complaint": "Queja",
+        "Inspection": "Inspección",
+        "Other": "Otro"
+      }
+    },
+    "property": {
+      "select": "Seleccionar hotel",
+      "loadError": "No se pudieron cargar los hoteles. Inténtalo de nuevo.",
+      "noneTitle": "Aún no hay hoteles",
+      "noneDescription": "Crea tu primer hotel para empezar a operar.",
+      "noneNoPermission": "Pide a un administrador que configure un hotel.",
+      "goToSetup": "Configurar hotel"
+    },
+    "tickets": {
+      "title": "Tickets",
+      "subtitle": "Todas las solicitudes, incidencias y tareas de los departamentos en una sola cola.",
+      "new": "Nuevo ticket",
+      "empty": "Ningún ticket coincide con estos filtros.",
+      "overdue": "Vencido",
+      "unassigned": "Sin asignar",
+      "roomLabel": "Habitación {{number}}",
+      "totalCount": "{{count}} tickets",
+      "summary": {
+        "open": "Abiertos",
+        "inProgress": "En curso",
+        "onHold": "En espera",
+        "overdue": "Vencidos",
+        "unassigned": "Sin asignar",
+        "completedToday": "Completados (24h)"
+      },
+      "filters": {
+        "search": "Buscar por número, título o habitación…",
+        "active": "Activos",
+        "all": "Todos los estados",
+        "allDepartments": "Todos los departamentos",
+        "mine": "Asignados a mí",
+        "unassigned": "Sin asignar",
+        "overdue": "Vencidos",
+        "sort": {
+          "priority": "Ordenar: prioridad",
+          "due": "Ordenar: vencimiento",
+          "created": "Ordenar: más recientes"
+        }
+      },
+      "columns": {
+        "title": "Solicitud",
+        "department": "Departamento",
+        "status": "Estado",
+        "priority": "Prioridad",
+        "due": "Vence"
+      },
+      "create": {
+        "title": "Nuevo ticket",
+        "description": "Elige un elemento del catálogo para completar departamento, prioridad y plazo automáticamente.",
+        "serviceItem": "Elemento del catálogo",
+        "serviceItemNone": "Solicitud personalizada (sin catálogo)",
+        "serviceItemHint": "Se envía a {{department}} con la prioridad y el plazo del catálogo. Aún puedes cambiarlos.",
+        "slaShort": "SLA {{minutes}} min",
+        "slaHint": "Déjalo vacío para usar el SLA del catálogo ({{minutes}} min).",
+        "titleField": "Título",
+        "descriptionField": "Detalles",
+        "room": "Habitación",
+        "roomSearch": "Escribe el número de habitación…",
+        "location": "Área",
+        "locationNone": "Sin área",
+        "department": "Departamento",
+        "departmentPlaceholder": "Selecciona un departamento",
+        "assignee": "Asignar a",
+        "assigneeNone": "Cualquiera del departamento",
+        "type": "Tipo",
+        "priority": "Prioridad",
+        "source": "Recibido por",
+        "dueAt": "Vence el",
+        "submit": "Crear ticket",
+        "created": "Ticket #{{number}} creado",
+        "titleRequired": "Escribe un título o elige un elemento del catálogo.",
+        "departmentRequired": "Selecciona el departamento responsable."
+      },
+      "detail": {
+        "where": "Ubicación",
+        "guest": "Huésped",
+        "department": "Departamento",
+        "assignee": "Asignado a",
+        "createdAt": "Creado",
+        "dueAt": "Vence",
+        "startedAt": "Iniciado",
+        "completedAt": "Completado",
+        "serviceItem": "Elemento del catálogo",
+        "resolution": "Resolución",
+        "reopenCount": "Reabierto {{count}}×",
+        "assignTitle": "Asignación",
+        "assign": "Asignar",
+        "assigned": "Asignación actualizada",
+        "edit": "Editar detalles",
+        "updated": "Ticket actualizado",
+        "noteRequired": "Indica el motivo.",
+        "delete": "Eliminar ticket",
+        "deleteTitle": "¿Eliminar el ticket #{{number}}?",
+        "deleteDescription": "Desaparecerá de la cola y de los informes. Mejor cancélalo si el trabajo ya no hace falta.",
+        "deleted": "Ticket eliminado",
+        "actions": {
+          "start": "Iniciar",
+          "hold": "Poner en espera",
+          "complete": "Completar",
+          "cancel": "Cancelar ticket",
+          "reopen": "Reabrir"
+        },
+        "done": {
+          "start": "Trabajo iniciado",
+          "hold": "Ticket en espera",
+          "complete": "Ticket completado",
+          "cancel": "Ticket cancelado",
+          "reopen": "Ticket reabierto"
+        },
+        "notePrompt": {
+          "hold": "¿Por qué queda en espera?",
+          "complete": "Nota de resolución",
+          "cancel": "¿Por qué se cancela?",
+          "reopen": "¿Por qué se reabre?"
+        }
+      },
+      "timeline": {
+        "title": "Actividad",
+        "system": "Sistema",
+        "created": "{{actor}} creó el ticket",
+        "statusChanged": "{{actor}} cambió el estado: {{from}} → {{to}}",
+        "priorityChanged": "{{actor}} cambió la prioridad: {{from}} → {{to}}",
+        "dueChanged": "{{actor}} fijó el plazo en {{to}}",
+        "dueCleared": "{{actor}} quitó el plazo",
+        "assigned": "{{actor}} lo envió a {{department}}",
+        "assignedToUser": "{{actor}} lo asignó a {{user}} ({{department}})",
+        "detailsUpdated": "{{actor}} editó los detalles",
+        "commentPlaceholder": "Añade una nota o actualización…",
+        "internal": "Interno (solo personal)",
+        "internalBadge": "interno",
+        "addComment": "Añadir nota"
+      }
+    },
+    "rooms": {
+      "title": "Tablero de habitaciones",
+      "subtitle": "Estado de limpieza y ocupación de cada habitación, en vivo.",
+      "search": "Buscar habitación o tipo…",
+      "allFloors": "Todos los pisos",
+      "floorLabel": "Piso {{floor}}",
+      "noFloor": "Sin piso",
+      "empty": "Aún no hay habitaciones en este hotel.",
+      "emptyAction": "Añadir habitaciones",
+      "noMatches": "Ninguna habitación coincide con estos filtros.",
+      "dueOutShort": "SALE",
+      "dueInShort": "LLEGA",
+      "summary": {
+        "occupied": "Ocupadas",
+        "vacant": "Libres",
+        "outOfOrder": "Bloqueadas",
+        "doNotDisturb": "No molestar"
+      },
+      "sheet": {
+        "housekeeping": "Limpieza",
+        "occupancy": "Ocupación",
+        "availability": "Disponibilidad",
+        "outOfOrder": "Fuera de servicio",
+        "outOfService": "Fuera de uso",
+        "reason": "Motivo (p. ej., fuga de agua, reparación del aire)…",
+        "reasonRequired": "Indica el motivo para bloquear la habitación.",
+        "changedAt": "Estado cambiado {{when}}",
+        "updated": "Habitación {{number}} actualizada",
+        "openTickets": "Tickets abiertos",
+        "noOpenTickets": "No hay tickets abiertos para esta habitación."
+      }
+    },
+    "setup": {
+      "title": "Configuración del hotel",
+      "subtitle": "Hoteles, departamentos, habitaciones, áreas y el catálogo de servicios.",
+      "tabs": {
+        "properties": "Hoteles",
+        "departments": "Departamentos",
+        "roomTypes": "Tipos de habitación",
+        "rooms": "Habitaciones",
+        "locations": "Áreas",
+        "serviceItems": "Catálogo de servicios"
+      },
+      "entities": {
+        "property": "hotel",
+        "department": "departamento",
+        "roomType": "tipo de habitación",
+        "room": "habitación",
+        "location": "área",
+        "serviceItem": "elemento del catálogo"
+      },
+      "add": "Añadir {{entity}}",
+      "addTitle": "Nuevo/a {{entity}}",
+      "editTitle": "Editar {{entity}}",
+      "deleteTitle": "¿Eliminar \"{{name}}\"?",
+      "deleteDescription": "No se puede deshacer. Los elementos en uso pueden estar bloqueados; en ese caso, desactívalos.",
+      "saved": "Guardado",
+      "deleted": "Eliminado",
+      "required": "Campo obligatorio",
+      "none": "Ninguno",
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "fields": {
+        "name": "Nombre",
+        "code": "Código",
+        "floor": "Piso",
+        "description": "Descripción",
+        "notes": "Notas"
+      },
+      "properties": {
+        "description": "Cada hotel tiene sus propias habitaciones, departamentos y numeración de tickets.",
+        "empty": "Aún no hay hoteles. Añade el primero para empezar.",
+        "current": "actual",
+        "timeZone": "Zona horaria",
+        "timeZoneHint": "Nombre IANA, p. ej. America/Sao_Paulo. Se usa en plazos e informes.",
+        "invalidTimeZone": "Elige una zona horaria de la lista.",
+        "phone": "Teléfono",
+        "email": "Correo",
+        "line1": "Dirección",
+        "line2": "Dirección (línea 2)",
+        "city": "Ciudad",
+        "state": "Estado/Provincia",
+        "postalCode": "Código postal",
+        "country": "País",
+        "rooms": "Habitaciones"
+      },
+      "departments": {
+        "description": "Equipos que reciben tickets. Los miembros pueden ser asignados y los supervisores siguen la cola.",
+        "empty": "Aún no hay departamentos. Crea los estándar con un clic.",
+        "seedDefaults": "Crear departamentos estándar",
+        "seeded": "Departamentos estándar creados",
+        "contact": "Contacto",
+        "contactHint": "Extensión, canal de radio o teléfono.",
+        "membersTitle": "Miembros · {{name}}",
+        "membersDescription": "Personas a las que se pueden asignar tickets de este departamento.",
+        "noMembers": "Aún no hay miembros.",
+        "addMember": "Añadir miembro",
+        "selectUser": "Selecciona un usuario",
+        "supervisor": "Supervisor",
+        "add": "Añadir",
+        "removeMember": "Quitar miembro",
+        "memberAdded": "Miembro añadido",
+        "memberRemoved": "Miembro quitado",
+        "needUsersRead": "Necesitas permiso para ver usuarios para añadir miembros."
+      },
+      "roomTypes": {
+        "description": "Categorías como Estándar, Doble o Suite, con capacidad y tiempo de limpieza.",
+        "empty": "Aún no hay tipos de habitación.",
+        "maxOccupancy": "Máx. huéspedes",
+        "cleaningMinutes": "Tiempo de limpieza (min)",
+        "cleaningHint": "Se usa para planificar la carga de limpieza."
+      },
+      "rooms": {
+        "description": "{{count}} habitaciones registradas.",
+        "empty": "Aún no hay habitaciones. Usa \"Añadir rango\" para crear muchas a la vez.",
+        "number": "Número",
+        "roomType": "Tipo de habitación",
+        "building": "Edificio / ala",
+        "bulkButton": "Añadir rango",
+        "bulkTitle": "Añadir un rango de habitaciones",
+        "bulkDescription": "Crea todos los números del rango. Los números existentes se rechazan.",
+        "bulkFrom": "Desde el número",
+        "bulkTo": "Hasta el número",
+        "bulkFloorAuto": "Automático (101 → 1)",
+        "bulkHint": "Indica el primer y el último número.",
+        "bulkPreview": "Se crearán {{count}} habitaciones: de {{first}} a {{last}}.",
+        "bulkInvalid": "Indica un rango válido (el último número debe ser mayor o igual que el primero).",
+        "bulkTooMany": "Como máximo {{max}} habitaciones por lote.",
+        "bulkSubmit": "Crear habitaciones",
+        "bulkCreated": "{{count}} habitaciones creadas"
+      },
+      "locations": {
+        "description": "Lugares fuera de las habitaciones donde se trabaja: recepción, piscina, cocina, aparcamiento.",
+        "empty": "Aún no hay áreas.",
+        "type": "Tipo"
+      },
+      "serviceItems": {
+        "description": "Solicitudes estándar (toallas extra, el aire no enfría…) con departamento, prioridad y SLA. Al elegir una, el ticket se completa solo.",
+        "empty": "Aún no hay elementos en el catálogo.",
+        "needDepartments": "Crea primero los departamentos y luego los elementos del catálogo.",
+        "namePlaceholder": "Toallas extra",
+        "department": "Departamento",
+        "ticketType": "Tipo de ticket",
+        "priority": "Prioridad",
+        "sla": "SLA (min)",
+        "slaHint": "Plazo contado desde la creación del ticket.",
+        "guestFacing": "El huésped puede pedirlo"
+      }
+    },
+    "housekeeping": {
+      "title": "Ama de llaves",
+      "subtitle": "Plan de limpieza del {{date}}",
+      "tabs": {
+        "plan": "Plan del día",
+        "mine": "Mi ruta",
+        "inspection": "Inspección"
+      },
+      "priority": "Prioridad (llegada hoy o retrabajo)",
+      "unassigned": "Sin camarera",
+      "rework": "Rehacer: {{note}}",
+      "skippedBecause": "Omitida: {{reason}}",
+      "status": {
+        "Pending": "Por limpiar",
+        "InProgress": "Limpiando",
+        "Cleaned": "Limpia",
+        "Inspected": "Inspeccionada",
+        "Skipped": "Omitida"
+      },
+      "type": {
+        "Departure": "Salida",
+        "Stayover": "Continuación",
+        "Vacant": "Vacía sucia"
+      },
+      "actions": {
+        "start": "Iniciar",
+        "complete": "Terminar",
+        "skip": "Omitir",
+        "resume": "Retomar",
+        "pass": "Aprobar",
+        "fail": "Rechazar"
+      },
+      "skipDialog": {
+        "title": "Omitir la habitación {{room}}",
+        "placeholder": "¿Por qué no se puede limpiar ahora?",
+        "dnd": "No molestar",
+        "refused": "Huésped rechazó el servicio",
+        "guestInside": "Huésped en la habitación"
+      },
+      "failDialog": {
+        "title": "Rechazar la habitación {{room}}",
+        "description": "La habitación vuelve a la misma camarera, al inicio de la ruta.",
+        "placeholder": "¿Qué hay que rehacer?"
+      },
+      "autoAssign": {
+        "title": "Distribuir habitaciones",
+        "description": "Elige quién trabaja hoy. Las habitaciones se reparten por tiempo de limpieza, manteniendo a cada camarera en un mismo tramo del hotel.",
+        "noAttendants": "No hay usuarios disponibles. Agrega el equipo al departamento Ama de llaves (HK).",
+        "supervisor": "Supervisora",
+        "rebalance": "Redistribuir todo",
+        "rebalanceHint": "También mueve habitaciones asignadas que nadie empezó.",
+        "confirm": "Repartir entre {{count}}",
+        "done": "{{count}} habitación(es) asignada(s)."
+      },
+      "generated": "Plan actualizado: {{created}} nueva(s), {{updated}} ajustada(s).",
+      "generate": "Generar plan del día",
+      "regenerate": "Actualizar plan",
+      "distribute": "Distribuir habitaciones",
+      "emptyPlanner": "Todavía no hay plan para hoy. Genéralo: ELYON lee salidas, continuaciones y habitaciones sucias y calcula el tiempo de cada limpieza.",
+      "empty": "Ama de llaves aún no armó el plan de hoy.",
+      "remaining": "Tiempo restante",
+      "ofTotal": "de {{total}} en el día",
+      "roomsDone": "{{done}} de {{total}} habitaciones",
+      "columns": {
+        "room": "Habitación",
+        "type": "Limpieza",
+        "status": "Estado",
+        "minutes": "Tiempo",
+        "attendant": "Camarera"
+      },
+      "reworkCount": "retrabajo ×{{count}}",
+      "mineEmpty": "No hay habitaciones en tu ruta hoy.",
+      "finished": "Terminadas",
+      "inspectionEmpty": "No hay habitaciones esperando inspección."
+    }
   }
 }
