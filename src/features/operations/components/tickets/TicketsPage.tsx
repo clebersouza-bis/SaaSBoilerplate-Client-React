@@ -31,6 +31,7 @@ import { StatCard } from '../StatCard';
 import { TicketPriorityBadge, TicketStatusBadge } from '../OpsBadges';
 import { TicketCreateDialog } from './TicketCreateDialog';
 import { TicketDetailSheet } from './TicketDetailSheet';
+import { useDeepLink } from '../../hooks/useDeepLink';
 import { useDepartments, useTicketSummary, useTickets } from '../../hooks/useOperationsQueries';
 import type { ListTicketsParams, PropertyDto, TicketSort } from '../../api/types';
 import { NONE, formatRelative, fromSelect } from '../../utils/format';
@@ -61,7 +62,11 @@ function TicketsBoard({ property }: { property: PropertyDto }) {
   const [sort, setSort] = useState<TicketSort>('priority');
   const [page, setPage] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const linkedTicketId = useDeepLink('ticket');
+  const [selectedId, setSelectedId] = useState<string | null>(linkedTicketId);
+  useEffect(() => {
+    if (linkedTicketId) setSelectedId(linkedTicketId);
+  }, [linkedTicketId]);
 
   // Debounce the search box so typing does not fire one request per key.
   useEffect(() => {

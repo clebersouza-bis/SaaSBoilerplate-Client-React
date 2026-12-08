@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, BellOff, CheckCircle2, Clock, Loader2, Play, RotateCcw, ShieldCheck, SkipForward, Star, XCircle } from 'lucide-react';
+import { AlertTriangle, BellOff, Camera, CheckCircle2, Clock, Loader2, Play, RotateCcw, ShieldCheck, SkipForward, Star, XCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -12,6 +12,7 @@ import {
   useSkipHousekeepingTask,
 } from '../../hooks/useHousekeeping';
 import { ReasonDialog } from './ReasonDialog';
+import { PhotoStrip } from '../photos/PhotoStrip';
 import { CLEANING_TYPE_STYLES, HK_TASK_STATUS_STYLES, formatMinutes } from './housekeeping-styles';
 
 interface Props {
@@ -22,24 +23,37 @@ interface Props {
   /** Pass / fail on cleaned rooms. */
   canInspect: boolean;
   showAssignee?: boolean;
+  /** Opened from a notification: scroll into view and show the photos. */
+  highlighted?: boolean;
 }
 
 /**
  * One room of the day, sized for a phone: big room number, what kind of clean, and the one
  * or two buttons that make sense for its current state.
  */
-export function HousekeepingTaskCard({ propertyId, task, canClean, canInspect, showAssignee }: Props) {
+export function HousekeepingTaskCard({ propertyId, task, canClean, canInspect, showAssignee, highlighted }: Props) {
   const { t } = useTranslation();
   const act = useHousekeepingAction(propertyId);
   const skip = useSkipHousekeepingTask(propertyId);
   const inspect = useInspectHousekeepingTask(propertyId);
   const [dialog, setDialog] = useState<'skip' | 'fail' | null>(null);
+  // Photos load on demand: a board of 100 rooms must not fire 100 requests.
+  const [showPhotos, setShowPhotos] = useState(!!highlighted);
 
   const busy = act.isPending || skip.isPending || inspect.isPending;
   const run = (action: 'start' | 'complete' | 'resume') => act.mutate({ taskId: task.id, action });
 
   return (
-    <Card className={cn('border-slate-200', task.isPriority && task.status === 'Pending' && 'border-l-4 border-l-orange-400')}>
+    <Card
+      ref={(el) => {
+        if (el && highlighted) el.scrollIntoView({ block: 'center' });
+      }}
+      className={cn(
+        'border-slate-200',
+        task.isPriority && task.status === 'Pending' && 'border-l-4 border-l-orange-400',
+        highlighted && 'ring-2 ring-primary'
+      )}
+    >
       <CardContent className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -70,7 +84,25 @@ export function HousekeepingTaskCard({ propertyId, task, canClean, canInspect, s
           {showAssignee && (
             <span>{task.assignedToName ?? t('operations.housekeeping.unassigned')}</span>
           )}
+          <button
+            type="button"
+            className="ml-auto flex items-center gap-1 hover:text-primary"
+            onClick={() => setShowPhotos((v) => !v)}
+          >
+            <Camera className="h-3 w-3" />
+            {t('operations.photos.title')}
+          </button>
         </div>
+
+        {showPhotos && (
+          <PhotoStrip
+            propertyId={propertyId}
+            ownerType="HousekeepingTask"
+            ownerId={task.id}
+            canAdd={canClean || canInspect}
+            compact
+          />
+        )}
 
         {task.reworkCount > 0 && task.inspectionNote && task.status !== 'Inspected' && (
           <p className="flex items-start gap-1 rounded-md bg-orange-50 p-2 text-xs text-orange-800 dark:bg-orange-950/40 dark:text-orange-200">

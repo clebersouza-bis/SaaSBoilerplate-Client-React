@@ -52,6 +52,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LANGUAGES } from '@/lib/i18n/config';
 import { useConfirmationDialog } from '@/components/providers/ConfirmationDialogProvider';
+import { PropertyAccessDialog } from './PropertyAccessDialog';
+import { Building2 } from 'lucide-react';
 
 interface ApiUser {
   id: string;
@@ -134,6 +136,7 @@ export function UsersManagement() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [resendLoading, setResendLoading] = useState<string | null>(null);
+  const [accessUser, setAccessUser] = useState<{ id: string; name: string } | null>(null);
   // Estados para dados da API
   const [users, setUsers] = useState<ApiUser[]>([]);
   const [roles, setRoles] = useState<ApiRole[]>([]);
@@ -769,6 +772,13 @@ export function UsersManagement() {
                               )}
 
                               <DropdownMenuItem
+                                onClick={() => setAccessUser({ id: user.id, name: `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || user.email })}
+                                className="cursor-pointer gap-2 text-xs sm:text-sm"
+                              >
+                                <Building2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                                {t('settings.propertyAccess.menu')}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
                                 onClick={() => handleToggleStatus(user)}
                                 className="cursor-pointer gap-2 text-xs sm:text-sm"
                               >
@@ -1183,6 +1193,7 @@ export function UsersManagement() {
           </Card>
         </div>
       )}
+      <PropertyAccessDialog user={accessUser} onClose={() => setAccessUser(null)} />
       {resendLoading && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100]">
           <Card className="bg-card p-6 shadow-2xl">

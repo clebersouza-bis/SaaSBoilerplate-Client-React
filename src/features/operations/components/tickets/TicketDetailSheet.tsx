@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { PhotoStrip } from '../photos/PhotoStrip';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -286,6 +287,14 @@ function TicketDetail({ propertyId, ticket, onClose }: { propertyId: string; tic
           <p className="whitespace-pre-wrap">{ticket.resolutionNote}</p>
         </div>
       )}
+
+      <PhotoStrip
+        propertyId={propertyId}
+        ownerType="Ticket"
+        ownerId={ticket.id}
+        canAdd={canUpdate}
+        title={t('operations.photos.title')}
+      />
 
       {canAssign && !isClosed && (
         <AssignSection propertyId={propertyId} ticket={ticket} departments={departments} scopes={scopes} />
@@ -565,6 +574,12 @@ function Timeline({
       }
       case 'DetailsUpdated':
         return t('operations.tickets.timeline.detailsUpdated', { actor });
+      case 'SlaBreached':
+        return t('operations.tickets.timeline.slaBreached');
+      case 'Escalated':
+        return t('operations.tickets.timeline.escalated', {
+          to: a.toValue ? t(`operations.enums.ticketPriority.${a.toValue}`) : '–',
+        });
       case 'Comment':
         return actor;
       default:

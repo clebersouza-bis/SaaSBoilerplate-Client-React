@@ -144,7 +144,8 @@
     "openMenu": "Open menu",
     "notifications": "Notifications",
     "appVersionFooter": "v{{version}} • {{name}}",
-    "copyrightFooter": "© {{year}} BIS Corp"
+    "copyrightFooter": "© {{year}} BIS Corp",
+    "change": "Change"
   },
   "auth": {
     "signIn": "Sign In",
@@ -337,7 +338,10 @@
     "tickets": "Tickets",
     "rooms": "Room board",
     "hotelSetup": "Hotel setup",
-    "housekeeping": "Housekeeping"
+    "housekeeping": "Housekeeping",
+    "frontDesk": "Front desk",
+    "lostFound": "Lost & found",
+    "today": "Today"
   },
   "tenant": {
     "switchTenant": "Switch Company",
@@ -877,7 +881,14 @@
     "noPermissionToViewRoles": "You do not have permission to view roles.",
     "emailPlaceholder": "user@example.com",
     "password": "Password",
-    "systemNotImplemented": "System settings are not implemented yet."
+    "systemNotImplemented": "System settings are not implemented yet.",
+    "propertyAccess": {
+      "menu": "Hotel access",
+      "title": "Hotel access · {{name}}",
+      "description": "Choose which hotels this person can see and work in. Their tickets, rooms, housekeeping and notifications follow this.",
+      "all": "All hotels, including new ones",
+      "saved": "Hotel access updated for {{name}}"
+    }
   },
   "stats": {
     "totalCustomers": "Total Customers",
@@ -1396,7 +1407,9 @@
         "commentPlaceholder": "Add a note or update…",
         "internal": "Internal (staff only)",
         "internalBadge": "internal",
-        "addComment": "Add note"
+        "addComment": "Add note",
+        "slaBreached": "Missed its due time",
+        "escalated": "Escalated to supervisors"
       }
     },
     "rooms": {
@@ -1622,6 +1635,231 @@
       "mineEmpty": "No rooms on your route today.",
       "finished": "Finished",
       "inspectionEmpty": "No rooms waiting for inspection."
+    },
+    "photos": {
+      "title": "Photos",
+      "add": "Add photo",
+      "uploaded_one": "Photo added",
+      "uploaded_other": "{{count}} photos added"
+    },
+    "frontDesk": {
+      "title": "Front desk",
+      "subtitle": "Today's arrivals, departures and guests in house",
+      "newReservation": "New reservation",
+      "newReservationHint": "Book a future stay. You can assign the room now or on arrival day.",
+      "walkIn": "Walk-in",
+      "walkInHint": "Guest arriving now without a reservation: pick a ready room and check them in.",
+      "vip": "VIP",
+      "late": "Late",
+      "overstay": "Overstay",
+      "leavesToday": "Leaves today",
+      "leaves": "Leaves {{date}}",
+      "nights_one": "{{count}} night",
+      "nights_other": "{{count}} nights",
+      "party": "{{adults}} adults · {{children}} children",
+      "notReadyTitle": "Room {{room}} is not ready",
+      "notReadyBody": "Housekeeping shows it as {{status}}. Check the guest in anyway?",
+      "confirmNoShow": "Mark {{guest}} as no-show?",
+      "confirmCancel": "Cancel the reservation for {{guest}}?",
+      "confirmEarlyCheckOut": "{{guest}} is not due out today. Check out early?",
+      "stats": {
+        "arrivals": "Arrivals",
+        "departures": "Departures",
+        "inHouse": "In house",
+        "readyRooms": "Vacant & ready"
+      },
+      "tabs": {
+        "arrivals": "Arrivals",
+        "departures": "Departures",
+        "inHouse": "In house"
+      },
+      "empty": {
+        "arrivals": "No more arrivals today.",
+        "departures": "No departures left today.",
+        "inHouse": "No guests in house."
+      },
+      "actions": {
+        "assignRoom": "Assign room",
+        "checkIn": "Check in",
+        "checkInAnyway": "Check in anyway",
+        "checkInNow": "Check in now",
+        "checkOut": "Check out",
+        "noShow": "No-show",
+        "cancel": "Cancel reservation",
+        "reserve": "Create reservation"
+      },
+      "done": {
+        "checkedIn": "{{guest}} checked in to {{room}}",
+        "checkedOut": "{{guest}} checked out. Room sent to housekeeping.",
+        "noShow": "Marked as no-show",
+        "cancelled": "Reservation cancelled",
+        "reserved": "Reservation created",
+        "walkIn": "Walk-in checked in"
+      },
+      "form": {
+        "guest": "Guest",
+        "searchGuest": "Search guests by name, email or phone",
+        "newGuest": "New guest \"{{name}}\"",
+        "newGuestBlank": "New guest",
+        "searchInstead": "Search existing guests instead",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "email": "Email",
+        "phone": "Phone",
+        "arrival": "Arrival",
+        "departure": "Departure",
+        "adults": "Adults",
+        "children": "Children",
+        "room": "Room",
+        "roomLater": "Optional: you can assign it on arrival day.",
+        "reference": "Booking reference",
+        "notes": "Notes",
+        "notesPlaceholder": "Late arrival, crib, allergies…",
+        "guestRequired": "Pick a guest or enter a first name.",
+        "datesInvalid": "Departure must be after arrival.",
+        "roomRequired": "Pick a room for the walk-in."
+      }
+    },
+    "lostFound": {
+      "title": "Lost & found",
+      "subtitle": "Log what is found, keep it safe and get it back to its owner",
+      "logAction": "Log item",
+      "logTitle": "Log a found item",
+      "logDescription": "It gets a tag number to write on the bag. Valuables alert the front office.",
+      "logged": "Logged as {{tag}}. Write the tag on the bag.",
+      "searchPlaceholder": "Search tag, description, room or owner",
+      "empty": "Nothing here.",
+      "emptyHint": "Items found in rooms and public areas show up here.",
+      "heldUntil": "Held until {{date}}",
+      "valuable": "Valuable",
+      "foundWhere": "Found in",
+      "foundAt": "Found at",
+      "foundBy": "Found by",
+      "storage": "Stored at",
+      "holdUntil": "Hold until",
+      "likelyOwner": "Likely owner",
+      "contact": "Contact",
+      "contactPlaceholder": "Phone or email",
+      "returnedAt": "Returned",
+      "tracking": "Tracking number",
+      "disposedAt": "Disposed",
+      "ownerFirst": "Record the owner first",
+      "ownerName": "Owner name",
+      "disposePlaceholder": "What happened to it?",
+      "disposeEarly": "The hold period runs until {{date}}. Dispose of it early?",
+      "form": {
+        "category": "Category",
+        "categoryRequired": "Pick a category.",
+        "description": "Description",
+        "descriptionPlaceholder": "Black iPhone 14 in a blue case",
+        "descriptionRequired": "Describe the item.",
+        "room": "Room",
+        "foundWhere": "Or where it was found",
+        "foundWherePlaceholder": "Pool, lobby, gym…",
+        "storage": "Storage location",
+        "storagePlaceholder": "Safe, shelf B2…",
+        "valuable": "Valuable",
+        "valuableHint": "Jewelry, cash, documents, electronics: kept 90 days and in the safe."
+      },
+      "category": {
+        "Electronics": "Electronics",
+        "Jewelry": "Jewelry",
+        "Documents": "Documents & IDs",
+        "Money": "Money",
+        "Keys": "Keys",
+        "Eyewear": "Eyewear",
+        "Clothing": "Clothing",
+        "Toiletries": "Toiletries",
+        "Toys": "Toys",
+        "Other": "Other"
+      },
+      "status": {
+        "Stored": "Stored",
+        "Claimed": "Claimed",
+        "Returned": "Returned",
+        "Disposed": "Disposed"
+      },
+      "method": {
+        "PickedUp": "Picked up",
+        "Shipped": "Shipped"
+      },
+      "summary": {
+        "stored": "Stored",
+        "claimed": "Awaiting return",
+        "valuables": "Valuables",
+        "expired": "Hold expired"
+      },
+      "views": {
+        "open": "Open",
+        "closed": "Closed",
+        "all": "All"
+      },
+      "actions": {
+        "claim": "Record owner",
+        "editOwner": "Edit owner",
+        "return": "Return",
+        "dispose": "Dispose",
+        "confirmReturn": "Confirm return to {{owner}}",
+        "confirmDispose": "Confirm disposal"
+      },
+      "done": {
+        "claimed": "Owner recorded",
+        "returned": "Item returned",
+        "disposed": "Item disposed"
+      },
+      "disposeHints": {
+        "donated": "Donated to charity",
+        "trash": "Thrown away",
+        "finder": "Given to the finder"
+      }
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Mark all read",
+    "empty": "You're all caught up."
+  },
+  "today": {
+    "title": "Today",
+    "myRoute": "My route",
+    "roomsLeft_one": "{{count}} room left",
+    "roomsLeft_other": "{{count}} rooms left",
+    "shortcuts": "Shortcuts",
+    "occupancyNote": "{{occupied}} of {{total}} rooms occupied",
+    "stats": {
+      "arrivals": "Arrivals",
+      "departures": "Departures",
+      "occupancy": "Occupancy %",
+      "dirty": "Dirty rooms",
+      "openTickets": "Open tickets",
+      "overdue": "Overdue"
+    },
+    "attention": {
+      "title": "Needs attention",
+      "allClear": "All clear. Nothing needs attention right now.",
+      "overdue_one": "{{count}} ticket is past due",
+      "overdue_other": "{{count}} tickets are past due",
+      "noRoom_one": "{{count}} arrival has no room yet",
+      "noRoom_other": "{{count}} arrivals have no room yet",
+      "notReady_one": "{{count}} arrival is waiting on a room not ready ({{rooms}})",
+      "notReady_other": "{{count}} arrivals are waiting on rooms not ready ({{rooms}})",
+      "rework_one": "{{count}} room failed inspection and needs rework ({{rooms}})",
+      "rework_other": "{{count}} rooms failed inspection and need rework ({{rooms}})",
+      "unassignedRooms_one": "{{count}} room to clean has no attendant",
+      "unassignedRooms_other": "{{count}} rooms to clean have no attendant",
+      "unassignedTickets_one": "{{count}} ticket is unassigned",
+      "unassignedTickets_other": "{{count}} tickets are unassigned",
+      "outOfOrder_one": "{{count}} room is out of order",
+      "outOfOrder_other": "{{count}} rooms are out of order",
+      "lostExpired_one": "{{count}} lost & found item is past its hold date",
+      "lostExpired_other": "{{count}} lost & found items are past their hold date"
+    },
+    "housekeeping": {
+      "title": "Housekeeping",
+      "progress": "{{done}} of {{total}} done",
+      "breakdown": "{{cleaning}} cleaning · {{toInspect}} to inspect · {{left}} not started · ~{{hours}} h of work left",
+      "noPlan": "Today's housekeeping plan has not been built yet.",
+      "buildPlan": "Build plan"
     }
   }
 }

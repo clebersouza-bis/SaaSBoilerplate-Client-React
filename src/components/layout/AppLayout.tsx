@@ -4,12 +4,11 @@ import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
   Home,
-  Users,
+  ConciergeBell,
+  PackageSearch,
   Settings,
   ChevronLeft,
   ChevronRight,
-  Bell,
-  Search,
   Menu,
   X,
   ClipboardList,
@@ -17,10 +16,10 @@ import {
   Settings2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { usePermissions } from '@/features/auth/hooks/usePermissions';
 import { ThemeToggle } from './ThemeToggle';
 import { UserMenu } from './UserMenu';
+import { NotificationBell } from './NotificationBell';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Building2, Sparkles } from 'lucide-react';
 
@@ -36,10 +35,17 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   const menuItems = [
     {
-      label: t('navigation.dashboard'),
+      label: t('navigation.today'),
       to: '/',
       icon: Home,
       permission: 'dashboard.view',
+      badge: null
+    },
+    {
+      label: t('navigation.frontDesk'),
+      to: '/operations/front-desk',
+      icon: ConciergeBell,
+      permission: 'guests.read',
       badge: null
     },
     {
@@ -64,17 +70,17 @@ export function AppLayout({ children }: AppLayoutProps) {
       badge: null
     },
     {
+      label: t('navigation.lostFound'),
+      to: '/operations/lost-found',
+      icon: PackageSearch,
+      permission: 'lostfound.read',
+      badge: null
+    },
+    {
       label: t('navigation.hotelSetup'),
       to: '/operations/setup',
       icon: Settings2,
       permission: 'properties.update',
-      badge: null
-    },
-    {
-      label: t('navigation.customers'),
-      to: '/customers',
-      icon: Users,
-      permission: 'customers.read',
       badge: null
     },
     {
@@ -224,22 +230,11 @@ export function AppLayout({ children }: AppLayoutProps) {
               <Menu className="h-5 w-5" />
             </Button>
 
-            {/* Search bar */}
-            <div className="relative hidden md:block">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <Input
-                placeholder={t('common.search')}
-                aria-label={t('common.search')}
-                className="pl-10 w-64 lg:w-80"
-              />
-            </div>
+
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Notifications (no live notification source wired yet) */}
-            <Button variant="ghost" size="sm" aria-label={t('common.notifications')}>
-              <Bell className="h-5 w-5" />
-            </Button>
+            <NotificationBell />
 
             {/* Theme Toggle (mantido no header - mais usado) */}
             <ThemeToggle />

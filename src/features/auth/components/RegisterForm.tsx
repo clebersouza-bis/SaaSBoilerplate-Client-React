@@ -479,13 +479,13 @@ export function RegisterForm() {
               />
               <label htmlFor="terms" className="text-xs text-muted-foreground leading-tight">
                 {t('auth.agreeToTerms')}{' '}
-                <button type="button" className="text-primary hover:text-primary/80 underline">
+                <a href="/legal/terms" target="_blank" rel="noreferrer" className="text-primary hover:text-primary/80 underline">
                   {t('auth.termsOfService')}
-                </button>{' '}
+                </a>{' '}
                 {t('common.and')}{' '}
-                <button type="button" className="text-primary hover:text-primary/80 underline">
+                <a href="/legal/privacy" target="_blank" rel="noreferrer" className="text-primary hover:text-primary/80 underline">
                   {t('auth.privacyPolicy')}
-                </button>
+                </a>
               </label>
             </div>
 
@@ -581,12 +581,12 @@ export function RegisterForm() {
             <div className="text-xs text-muted-foreground text-center space-y-1">
               <p>© {new Date().getFullYear()} BIS Corporation. All rights reserved.</p>
               <div className="flex justify-center gap-4">
-                <button className="hover:text-foreground transition-colors">
+                <a href="/legal/privacy" target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">
                   Privacy Policy
-                </button>
-                <button className="hover:text-foreground transition-colors">
+                </a>
+                <a href="/legal/terms" target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">
                   Terms of Service
-                </button>
+                </a>
                 <button className="hover:text-foreground transition-colors">
                   Support
                 </button>

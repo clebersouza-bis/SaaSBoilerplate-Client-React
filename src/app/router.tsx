@@ -74,6 +74,26 @@ const PropertySetupPage = React.lazy(() =>
     default: module.PropertySetupPage,
   }))
 );
+const FrontDeskPage = React.lazy(() =>
+  import('@/features/operations/components/frontdesk/FrontDeskPage').then((module) => ({
+    default: module.FrontDeskPage,
+  }))
+);
+const LostFoundPage = React.lazy(() =>
+  import('@/features/operations/components/lostfound/LostFoundPage').then((module) => ({
+    default: module.LostFoundPage,
+  }))
+);
+const LegalPage = React.lazy(() =>
+  import('@/features/legal/LegalPage').then((module) => ({
+    default: module.LegalPage,
+  }))
+);
+const PricingPage = React.lazy(() =>
+  import('@/features/legal/PricingPage').then((module) => ({
+    default: module.PricingPage,
+  }))
+);
 const SettingsPage = React.lazy(() =>
   import('@/features/settings/components/SettingsPage').then((module) => ({
     default: module.SettingsPage,
@@ -195,6 +215,44 @@ const housekeepingRoute = createRoute({
   component: () => renderProtected(HousekeepingPage, ['housekeeping.read']),
 });
 
+const frontDeskRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/operations/front-desk',
+  component: () => renderProtected(FrontDeskPage, ['guests.read']),
+});
+
+const lostFoundRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/operations/lost-found',
+  component: () => renderProtected(LostFoundPage, ['lostfound.read']),
+});
+
+const termsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/legal/terms',
+  component: () => (
+    <React.Suspense fallback={<RouteLoader />}>
+      <LegalPage doc="terms" />
+    </React.Suspense>
+  ),
+});
+
+const privacyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/legal/privacy',
+  component: () => (
+    <React.Suspense fallback={<RouteLoader />}>
+      <LegalPage doc="privacy" />
+    </React.Suspense>
+  ),
+});
+
+const pricingRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/pricing',
+  component: () => renderLazy(PricingPage),
+});
+
 const propertySetupRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/operations/setup',
@@ -231,6 +289,11 @@ const routeTree = rootRoute.addChildren([
   ticketsRoute,
   roomBoardRoute,
   housekeepingRoute,
+  frontDeskRoute,
+  lostFoundRoute,
+  termsRoute,
+  privacyRoute,
+  pricingRoute,
   propertySetupRoute,
   forgotPasswordRoute,
   resetPasswordRoute,
