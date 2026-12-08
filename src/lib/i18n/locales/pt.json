@@ -144,7 +144,8 @@
     "openMenu": "Abrir menu",
     "notifications": "Notificações",
     "appVersionFooter": "v{{version}} • {{name}}",
-    "copyrightFooter": "© {{year}} BIS Corp"
+    "copyrightFooter": "© {{year}} BIS Corp",
+    "change": "Trocar"
   },
   "auth": {
     "signIn": "Entrar",
@@ -337,7 +338,10 @@
     "tickets": "Chamados",
     "rooms": "Quadro de quartos",
     "hotelSetup": "Configuração do hotel",
-    "housekeeping": "Governança"
+    "housekeeping": "Governança",
+    "frontDesk": "Recepção",
+    "lostFound": "Achados e perdidos",
+    "today": "Hoje"
   },
   "tenant": {
     "switchTenant": "Trocar Empresa",
@@ -877,7 +881,14 @@
     "themeDark": "Escuro",
     "themeSystem": "Sistema",
     "timezoneDescription": "ex.: America/New_York, Europe/London",
-    "systemNotImplemented": "As configurações do sistema ainda não foram implementadas."
+    "systemNotImplemented": "As configurações do sistema ainda não foram implementadas.",
+    "propertyAccess": {
+      "menu": "Acesso aos hotéis",
+      "title": "Acesso aos hotéis · {{name}}",
+      "description": "Escolha em quais hotéis esta pessoa pode ver e trabalhar. Chamados, quartos, governança e notificações seguem esta escolha.",
+      "all": "Todos os hotéis, inclusive novos",
+      "saved": "Acesso aos hotéis atualizado para {{name}}"
+    }
   },
   "stats": {
     "totalCustomers": "Total de Clientes",
@@ -1396,7 +1407,9 @@
         "commentPlaceholder": "Adicione uma nota ou atualização…",
         "internal": "Interno (só equipe)",
         "internalBadge": "interno",
-        "addComment": "Adicionar nota"
+        "addComment": "Adicionar nota",
+        "slaBreached": "Passou do prazo",
+        "escalated": "Escalado para os supervisores"
       }
     },
     "rooms": {
@@ -1622,6 +1635,231 @@
       "mineEmpty": "Nenhum quarto na sua rota hoje.",
       "finished": "Finalizados",
       "inspectionEmpty": "Nenhum quarto aguardando vistoria."
+    },
+    "photos": {
+      "title": "Fotos",
+      "add": "Adicionar foto",
+      "uploaded_one": "Foto adicionada",
+      "uploaded_other": "{{count}} fotos adicionadas"
+    },
+    "frontDesk": {
+      "title": "Recepção",
+      "subtitle": "Chegadas, saídas e hóspedes da casa hoje",
+      "newReservation": "Nova reserva",
+      "newReservationHint": "Reserve uma estadia futura. O quarto pode ser atribuído agora ou no dia da chegada.",
+      "walkIn": "Walk-in",
+      "walkInHint": "Hóspede chegando agora sem reserva: escolha um quarto pronto e faça o check-in.",
+      "vip": "VIP",
+      "late": "Atrasado",
+      "overstay": "Passou da saída",
+      "leavesToday": "Sai hoje",
+      "leaves": "Sai {{date}}",
+      "nights_one": "{{count}} noite",
+      "nights_other": "{{count}} noites",
+      "party": "{{adults}} adultos · {{children}} crianças",
+      "notReadyTitle": "O quarto {{room}} não está pronto",
+      "notReadyBody": "A governança marca como {{status}}. Fazer o check-in mesmo assim?",
+      "confirmNoShow": "Marcar {{guest}} como no-show?",
+      "confirmCancel": "Cancelar a reserva de {{guest}}?",
+      "confirmEarlyCheckOut": "{{guest}} não sai hoje. Fazer check-out antecipado?",
+      "stats": {
+        "arrivals": "Chegadas",
+        "departures": "Saídas",
+        "inHouse": "Na casa",
+        "readyRooms": "Livres e prontos"
+      },
+      "tabs": {
+        "arrivals": "Chegadas",
+        "departures": "Saídas",
+        "inHouse": "Na casa"
+      },
+      "empty": {
+        "arrivals": "Nenhuma chegada pendente hoje.",
+        "departures": "Nenhuma saída pendente hoje.",
+        "inHouse": "Nenhum hóspede na casa."
+      },
+      "actions": {
+        "assignRoom": "Atribuir quarto",
+        "checkIn": "Check-in",
+        "checkInAnyway": "Fazer check-in mesmo assim",
+        "checkInNow": "Fazer check-in agora",
+        "checkOut": "Check-out",
+        "noShow": "No-show",
+        "cancel": "Cancelar reserva",
+        "reserve": "Criar reserva"
+      },
+      "done": {
+        "checkedIn": "Check-in de {{guest}} no {{room}}",
+        "checkedOut": "Check-out de {{guest}} feito. Quarto enviado à governança.",
+        "noShow": "Marcado como no-show",
+        "cancelled": "Reserva cancelada",
+        "reserved": "Reserva criada",
+        "walkIn": "Check-in do walk-in feito"
+      },
+      "form": {
+        "guest": "Hóspede",
+        "searchGuest": "Buscar hóspede por nome, e-mail ou telefone",
+        "newGuest": "Novo hóspede \"{{name}}\"",
+        "newGuestBlank": "Novo hóspede",
+        "searchInstead": "Buscar hóspede existente",
+        "firstName": "Nome",
+        "lastName": "Sobrenome",
+        "email": "E-mail",
+        "phone": "Telefone",
+        "arrival": "Chegada",
+        "departure": "Saída",
+        "adults": "Adultos",
+        "children": "Crianças",
+        "room": "Quarto",
+        "roomLater": "Opcional: pode ser atribuído no dia da chegada.",
+        "reference": "Código da reserva",
+        "notes": "Observações",
+        "notesPlaceholder": "Chegada tarde, berço, alergias…",
+        "guestRequired": "Escolha um hóspede ou informe o nome.",
+        "datesInvalid": "A saída precisa ser depois da chegada.",
+        "roomRequired": "Escolha um quarto para o walk-in."
+      }
+    },
+    "lostFound": {
+      "title": "Achados e perdidos",
+      "subtitle": "Registre o que foi encontrado, guarde com segurança e devolva ao dono",
+      "logAction": "Registrar item",
+      "logTitle": "Registrar item encontrado",
+      "logDescription": "O item recebe uma etiqueta para escrever no saco. Itens de valor avisam a recepção.",
+      "logged": "Registrado como {{tag}}. Escreva a etiqueta no saco.",
+      "searchPlaceholder": "Buscar etiqueta, descrição, quarto ou dono",
+      "empty": "Nada aqui.",
+      "emptyHint": "Itens encontrados nos quartos e áreas comuns aparecem aqui.",
+      "heldUntil": "Guardado até {{date}}",
+      "valuable": "Valor",
+      "foundWhere": "Encontrado em",
+      "foundAt": "Encontrado às",
+      "foundBy": "Encontrado por",
+      "storage": "Guardado em",
+      "holdUntil": "Guardar até",
+      "likelyOwner": "Provável dono",
+      "contact": "Contato",
+      "contactPlaceholder": "Telefone ou e-mail",
+      "returnedAt": "Devolvido",
+      "tracking": "Código de rastreio",
+      "disposedAt": "Descartado",
+      "ownerFirst": "Registre o dono primeiro",
+      "ownerName": "Nome do dono",
+      "disposePlaceholder": "Que fim levou o item?",
+      "disposeEarly": "O prazo de guarda vai até {{date}}. Descartar antes?",
+      "form": {
+        "category": "Categoria",
+        "categoryRequired": "Escolha uma categoria.",
+        "description": "Descrição",
+        "descriptionPlaceholder": "iPhone 14 preto com capa azul",
+        "descriptionRequired": "Descreva o item.",
+        "room": "Quarto",
+        "foundWhere": "Ou onde foi encontrado",
+        "foundWherePlaceholder": "Piscina, lobby, academia…",
+        "storage": "Local de guarda",
+        "storagePlaceholder": "Cofre, prateleira B2…",
+        "valuable": "Item de valor",
+        "valuableHint": "Joias, dinheiro, documentos, eletrônicos: guardados 90 dias, no cofre."
+      },
+      "category": {
+        "Electronics": "Eletrônicos",
+        "Jewelry": "Joias",
+        "Documents": "Documentos",
+        "Money": "Dinheiro",
+        "Keys": "Chaves",
+        "Eyewear": "Óculos",
+        "Clothing": "Roupas",
+        "Toiletries": "Higiene pessoal",
+        "Toys": "Brinquedos",
+        "Other": "Outros"
+      },
+      "status": {
+        "Stored": "Guardado",
+        "Claimed": "Reclamado",
+        "Returned": "Devolvido",
+        "Disposed": "Descartado"
+      },
+      "method": {
+        "PickedUp": "Retirado",
+        "Shipped": "Enviado"
+      },
+      "summary": {
+        "stored": "Guardados",
+        "claimed": "Aguardando devolução",
+        "valuables": "De valor",
+        "expired": "Prazo vencido"
+      },
+      "views": {
+        "open": "Abertos",
+        "closed": "Encerrados",
+        "all": "Todos"
+      },
+      "actions": {
+        "claim": "Registrar dono",
+        "editOwner": "Editar dono",
+        "return": "Devolver",
+        "dispose": "Descartar",
+        "confirmReturn": "Confirmar devolução a {{owner}}",
+        "confirmDispose": "Confirmar descarte"
+      },
+      "done": {
+        "claimed": "Dono registrado",
+        "returned": "Item devolvido",
+        "disposed": "Item descartado"
+      },
+      "disposeHints": {
+        "donated": "Doado para caridade",
+        "trash": "Jogado fora",
+        "finder": "Entregue a quem encontrou"
+      }
+    }
+  },
+  "notifications": {
+    "title": "Notificações",
+    "markAll": "Marcar todas como lidas",
+    "empty": "Nada novo por aqui."
+  },
+  "today": {
+    "title": "Hoje",
+    "myRoute": "Minha rota",
+    "roomsLeft_one": "Falta {{count}} quarto",
+    "roomsLeft_other": "Faltam {{count}} quartos",
+    "shortcuts": "Atalhos",
+    "occupancyNote": "{{occupied}} de {{total}} quartos ocupados",
+    "stats": {
+      "arrivals": "Chegadas",
+      "departures": "Saídas",
+      "occupancy": "Ocupação %",
+      "dirty": "Quartos sujos",
+      "openTickets": "Chamados abertos",
+      "overdue": "Atrasados"
+    },
+    "attention": {
+      "title": "Precisa de atenção",
+      "allClear": "Tudo em ordem. Nada precisa de atenção agora.",
+      "overdue_one": "{{count}} chamado passou do prazo",
+      "overdue_other": "{{count}} chamados passaram do prazo",
+      "noRoom_one": "{{count}} chegada ainda sem quarto",
+      "noRoom_other": "{{count}} chegadas ainda sem quarto",
+      "notReady_one": "{{count}} chegada esperando quarto não pronto ({{rooms}})",
+      "notReady_other": "{{count}} chegadas esperando quartos não prontos ({{rooms}})",
+      "rework_one": "{{count}} quarto reprovado na inspeção precisa de retrabalho ({{rooms}})",
+      "rework_other": "{{count}} quartos reprovados na inspeção precisam de retrabalho ({{rooms}})",
+      "unassignedRooms_one": "{{count}} quarto para limpar está sem camareira",
+      "unassignedRooms_other": "{{count}} quartos para limpar estão sem camareira",
+      "unassignedTickets_one": "{{count}} chamado sem responsável",
+      "unassignedTickets_other": "{{count}} chamados sem responsável",
+      "outOfOrder_one": "{{count}} quarto fora de serviço",
+      "outOfOrder_other": "{{count}} quartos fora de serviço",
+      "lostExpired_one": "{{count}} item de achados e perdidos passou do prazo",
+      "lostExpired_other": "{{count}} itens de achados e perdidos passaram do prazo"
+    },
+    "housekeeping": {
+      "title": "Governança",
+      "progress": "{{done}} de {{total}} feitos",
+      "breakdown": "{{cleaning}} limpando · {{toInspect}} para inspecionar · {{left}} não iniciados · ~{{hours}} h de trabalho restantes",
+      "noPlan": "O plano de governança de hoje ainda não foi montado.",
+      "buildPlan": "Montar plano"
     }
   }
 }

@@ -29,7 +29,9 @@ export type TicketActivityType =
   | 'Assigned'
   | 'PriorityChanged'
   | 'DueDateChanged'
-  | 'Comment';
+  | 'Comment'
+  | 'SlaBreached'
+  | 'Escalated';
 
 export interface AddressDto {
   line1?: string | null;

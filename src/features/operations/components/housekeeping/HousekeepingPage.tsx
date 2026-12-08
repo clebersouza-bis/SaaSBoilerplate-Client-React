@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Brush,
   CheckCircle2,
@@ -42,6 +42,7 @@ import {
 import { NONE, fromSelect } from '../../utils/format';
 import { AutoAssignDialog } from './AutoAssignDialog';
 import { HousekeepingTaskCard } from './HousekeepingTaskCard';
+import { useDeepLink } from '../../hooks/useDeepLink';
 import { CLEANING_TYPE_STYLES, HK_TASK_STATUS_STYLES, formatMinutes } from './housekeeping-styles';
 
 type Tab = 'plan' | 'mine' | 'inspection';
@@ -68,6 +69,17 @@ function Housekeeping({ property }: { property: PropertyDto }) {
   const board = boardQuery.data;
   const awaitingInspection = board?.totals.cleaned ?? 0;
 
+  // Opened from a notification: go to the tab where that room is.
+  const linkedTaskId = useDeepLink('task');
+  const [linkHandled, setLinkHandled] = useState(false);
+  useEffect(() => {
+    if (!linkedTaskId || linkHandled || !board) return;
+    const linked = board.tasks.find((x) => x.id === linkedTaskId);
+    if (linked?.status === 'Cleaned' && canInspect) setTab('inspection');
+    else if (canClean) setTab('mine');
+    setLinkHandled(true);
+  }, [board, canClean, canInspect, linkHandled, linkedTaskId]);
+
   return (
     <>
       <OpsPageHeader
@@ -93,12 +105,12 @@ function Housekeeping({ property }: { property: PropertyDto }) {
         </TabsContent>
         {canClean && (
           <TabsContent value="mine" className="pt-4">
-            <MyRouteTab propertyId={property.id} canInspect={canInspect} />
+            <MyRouteTab propertyId={property.id} canInspect={canInspect} linkedTaskId={linkedTaskId} />
           </TabsContent>
         )}
         {canInspect && (
           <TabsContent value="inspection" className="pt-4">
-            <InspectionTab propertyId={property.id} tasks={board?.tasks ?? []} canClean={canClean} />
+            <InspectionTab propertyId={property.id} tasks={board?.tasks ?? []} canClean={canClean} linkedTaskId={linkedTaskId} />
           </TabsContent>
         )}
       </Tabs>
@@ -333,7 +345,7 @@ function PlanRow({ propertyId, task, canAssign }: { propertyId: string; task: Ho
 
 // ------------------------------------------------------------------ my route
 
-function MyRouteTab({ propertyId, canInspect }: { propertyId: string; canInspect: boolean }) {
+function MyRouteTab({ propertyId, canInspect, linkedTaskId }: { propertyId: string; canInspect: boolean; linkedTaskId: string | null }) {
   const { t } = useTranslation();
   const query = useMyHousekeepingTasks(propertyId);
   const tasks = query.data ?? [];
@@ -372,7 +384,7 @@ function MyRouteTab({ propertyId, canInspect }: { propertyId: string; canInspect
 
       <div className="space-y-3">
         {todo.map((task) => (
-          <HousekeepingTaskCard key={task.id} propertyId={propertyId} task={task} canClean canInspect={canInspect} />
+          <HousekeepingTaskCard key={task.id} propertyId={propertyId} task={task} highlighted={task.id === linkedTaskId} canClean canInspect={canInspect} />
         ))}
       </div>
 
@@ -380,7 +392,7 @@ function MyRouteTab({ propertyId, canInspect }: { propertyId: string; canInspect
         <div className="space-y-3">
           <h3 className="pt-2 text-sm font-medium text-muted-foreground">{t('operations.housekeeping.finished')}</h3>
           {done.map((task) => (
-            <HousekeepingTaskCard key={task.id} propertyId={propertyId} task={task} canClean canInspect={false} />
+            <HousekeepingTaskCard key={task.id} propertyId={propertyId} task={task} highlighted={task.id === linkedTaskId} canClean canInspect={false} />
           ))}
         </div>
       )}
@@ -390,7 +402,7 @@ function MyRouteTab({ propertyId, canInspect }: { propertyId: string; canInspect
 
 // ------------------------------------------------------------------ inspection
 
-function InspectionTab({ propertyId, tasks, canClean }: { propertyId: string; tasks: HousekeepingTaskDto[]; canClean: boolean }) {
+function InspectionTab({ propertyId, tasks, canClean, linkedTaskId }: { propertyId: string; tasks: HousekeepingTaskDto[]; canClean: boolean; linkedTaskId: string | null }) {
   const { t } = useTranslation();
   const cleaned = tasks.filter((x) => x.status === 'Cleaned');
 
@@ -405,7 +417,7 @@ function InspectionTab({ propertyId, tasks, canClean }: { propertyId: string; ta
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {cleaned.map((task) => (
-        <HousekeepingTaskCard key={task.id} propertyId={propertyId} task={task} canClean={canClean} canInspect showAssignee />
+        <HousekeepingTaskCard key={task.id} propertyId={propertyId} task={task} highlighted={task.id === linkedTaskId} canClean={canClean} canInspect showAssignee />
       ))}
     </div>
   );
